@@ -1,33 +1,31 @@
 # Capitolo 9: Tecniche di prompting
 
-Nei capitoli precedenti abbiamo chiamato un LLM dai nodi di un grafo. La qualità di quelle risposte dipende molto dal **prompt**: da come descrivi il compito, da quali esempi mostri e da come organizzi i messaggi.
+Nei capitoli precedenti abbiamo chiamato un LLM dai nodi di un grafo. La qualità di quelle risposte dipende molto dal **prompt**: da come si descrive il compito, da quali esempi si mostrano e da come si organizzano i messaggi.
 
-In questo capitolo mettiamo da parte i grafi e ci concentriamo sul prompt. Le tecniche che vedrai si usano poi in ogni nodo che chiama un modello.
+In questo capitolo mettiamo da parte i grafi e ci concentriamo sul prompt. Le tecniche che vedremo si usano poi in ogni nodo che chiama un modello.
 
-## Cosa imparerai
+## Obiettivi
 
-Alla fine del capitolo saprai:
-
-- scegliere tra un prompt zero-shot e uno few-shot
-- organizzare una conversazione con messaggi di sistema, messaggi utente e risposte del modello
-- chiedere al modello di ragionare con cura e di restituire una risposta breve, con un risultato che puoi verificare
-- creare prompt riutilizzabili con `PromptTemplate`, `ChatPromptTemplate` e `MessagesPlaceholder`
-- combinare queste tecniche in un unico template
+- Scegliere tra un prompt zero-shot e uno few-shot
+- Organizzare una conversazione con messaggi di sistema, messaggi utente e risposte del modello
+- Chiedere al modello di ragionare con cura e di restituire una risposta breve, con un risultato verificabile
+- Creare prompt riutilizzabili con `PromptTemplate`, `ChatPromptTemplate` e `MessagesPlaceholder`
+- Combinare queste tecniche in un unico template
 
 ## Eseguire gli esempi
 
 Quasi tutti gli esempi di questo capitolo chiamano Claude, quindi serve una API key di Anthropic.
 
-1. Dalla cartella principale del repository, esegui `npm install`.
-2. Copia `.env.example` in `.env`:
+1. Dalla cartella principale del repository, eseguire `npm install`.
+2. Copiare `.env.example` in `.env`:
 
    ```bash
    cp .env.example .env
    ```
 
-3. Apri `.env` e inserisci la tua API key in `ANTHROPIC_API_KEY`. Con `ANTHROPIC_MODEL` puoi scegliere un altro modello. Non fare mai il commit del file `.env`.
+3. Aprire `.env` e inserire la propria API key in `ANTHROPIC_API_KEY`. Con `ANTHROPIC_MODEL` si può scegliere un altro modello. Non fare mai il commit del file `.env`.
 
-Poi esegui gli esempi, sempre dalla cartella principale:
+Poi eseguire gli esempi, sempre dalla cartella principale:
 
 ```bash
 npx tsx --env-file=.env chapters/09-tecniche-di-prompting/esempi/01-zero-shot-vs-few-shot.ts
@@ -40,15 +38,15 @@ npx tsx --env-file=.env chapters/09-tecniche-di-prompting/esempi/06-combined-tec
 
 L'esempio 4 non chiama nessun modello: si limita a formattare i template, quindi funziona anche senza API key. Gli altri, se la API key manca, si fermano subito con l'errore `Anthropic API key not found`.
 
-| File | Contenuto |
-|---|---|
-| [01-zero-shot-vs-few-shot.ts](./esempi/01-zero-shot-vs-few-shot.ts) | Lo stesso compito di sentiment analysis, prima senza esempi e poi con tre esempi |
-| [02-system-messages.ts](./esempi/02-system-messages.ts) | Due messaggi di sistema diversi (assistenza clienti, esperto di TypeScript) e una conversazione su più turni |
-| [03-reasoning-prompts.ts](./esempi/03-reasoning-prompts.ts) | Problemi di aritmetica e una decisione, con risposte brevi e verificabili |
-| [prompts.ts](./esempi/prompts.ts) | I template riutilizzabili. Gli esempi 4, 5 e 6 lo importano |
-| [04-format-templates.ts](./esempi/04-format-templates.ts) | Formatta ogni template e stampa il risultato, senza chiamare il modello |
-| [05-templates-with-llm.ts](./esempi/05-templates-with-llm.ts) | Usa i template con il modello: sentiment, revisione del codice, email, conversazione |
-| [06-combined-techniques.ts](./esempi/06-combined-techniques.ts) | Un tutor di matematica che combina tutte le tecniche del capitolo |
+| File                                                                | Contenuto                                                                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [01-zero-shot-vs-few-shot.ts](./esempi/01-zero-shot-vs-few-shot.ts) | Lo stesso compito di sentiment analysis, prima senza esempi e poi con tre esempi                             |
+| [02-system-messages.ts](./esempi/02-system-messages.ts)             | Due messaggi di sistema diversi (assistenza clienti, esperto di TypeScript) e una conversazione su più turni |
+| [03-reasoning-prompts.ts](./esempi/03-reasoning-prompts.ts)         | Problemi di aritmetica e una decisione, con risposte brevi e verificabili                                    |
+| [prompts.ts](./esempi/prompts.ts)                                   | I template riutilizzabili. Gli esempi 4, 5 e 6 lo importano                                                  |
+| [04-format-templates.ts](./esempi/04-format-templates.ts)           | Formatta ogni template e stampa il risultato, senza chiamare il modello                                      |
+| [05-templates-with-llm.ts](./esempi/05-templates-with-llm.ts)       | Usa i template con il modello: sentiment, revisione del codice, email, conversazione                         |
+| [06-combined-techniques.ts](./esempi/06-combined-techniques.ts)     | Un tutor di matematica che combina tutte le tecniche del capitolo                                            |
 
 Le risposte cambiano a ogni esecuzione: un LLM non risponde sempre allo stesso modo.
 
@@ -56,10 +54,12 @@ Tutti i prompt, gli esempi e i template sono in inglese, come il resto del codic
 
 ## Il modello e le risposte
 
-Ogni esempio crea il modello allo stesso modo, così puoi sceglierlo dal file `.env`:
+Ogni esempio crea il modello allo stesso modo, così lo si può scegliere dal file `.env`:
 
 ```ts
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 ```
 
 `llm.invoke()` accetta una stringa o una lista di messaggi. Una stringa equivale a un solo messaggio utente. La risposta è un messaggio del modello (`AIMessage`): il suo testo si legge con `response.text`.
@@ -80,11 +80,11 @@ Sentiment:`;
 const zeroShotResponse = await llm.invoke(zeroShotPrompt);
 ```
 
-Usalo per:
+Si usa per:
 
-- compiti semplici e chiari
-- compiti comuni, che il modello conosce bene
-- i casi in cui il comportamento predefinito del modello ti va bene
+- Compiti semplici e chiari
+- Compiti comuni, che il modello conosce bene
+- I casi in cui il comportamento predefinito del modello va bene
 
 ### Few-shot
 
@@ -108,36 +108,36 @@ Text: "The service was okay, nothing special but not terrible either."
 Sentiment:
 ```
 
-Usalo per:
+Si usa per:
 
-- compiti complessi o ambigui
-- un formato di output preciso
-- compiti che richiedono conoscenze di un dominio specifico
-- i casi in cui lo zero-shot dà risultati poco coerenti
+- Compiti complessi o ambigui
+- Un formato di output preciso
+- Compiti che richiedono conoscenze di un dominio specifico
+- I casi in cui lo zero-shot dà risultati poco coerenti
 
-[01-zero-shot-vs-few-shot.ts](./esempi/01-zero-shot-vs-few-shot.ts) invia entrambi i prompt. Confronta le due risposte: con il few-shot il modello ha davanti il formato esatto che ti aspetti, una sola etichetta dopo `Sentiment:`, e tende a seguirlo.
+[01-zero-shot-vs-few-shot.ts](./esempi/01-zero-shot-vs-few-shot.ts) invia entrambi i prompt. Confrontiamo le due risposte: con il few-shot il modello ha davanti il formato esatto che ci aspettiamo, una sola etichetta dopo `Sentiment:`, e tende a seguirlo.
 
 ### Le differenze
 
-| Aspetto | Zero-shot | Few-shot |
-|---|---|---|
-| Esempi | Nessuno | Da 2 a 5 |
-| Lunghezza del prompt | Più corto | Più lungo |
-| Coerenza delle risposte | Variabile | Maggiore |
-| Costo | Più basso | Più alto, perché il prompt ha più token |
-| Preparazione | Minima | Devi scrivere esempi buoni |
+| Aspetto                 | Zero-shot | Few-shot                                |
+| ----------------------- | --------- | --------------------------------------- |
+| Esempi                  | Nessuno   | Da 2 a 5                                |
+| Lunghezza del prompt    | Più corto | Più lungo                               |
+| Coerenza delle risposte | Variabile | Maggiore                                |
+| Costo                   | Più basso | Più alto, perché il prompt ha più token |
+| Preparazione            | Minima    | Servono esempi buoni                    |
 
-Parti sempre dallo zero-shot. Aggiungi esempi solo se le risposte non sono abbastanza coerenti.
+Conviene partire sempre dallo zero-shot. Gli esempi si aggiungono solo se le risposte non sono abbastanza coerenti.
 
 ## Tecnica 2: messaggi di sistema e messaggi utente
 
 Con un modello di chat, il prompt è una lista di messaggi. Ogni messaggio ha un ruolo:
 
-| Classe | Ruolo | A cosa serve |
-|---|---|---|
+| Classe          | Ruolo    | A cosa serve                                                                     |
+| --------------- | -------- | -------------------------------------------------------------------------------- |
 | `SystemMessage` | `system` | Il messaggio di sistema (system message): ruolo, regole e formato delle risposte |
-| `HumanMessage` | `human` | La richiesta dell'utente |
-| `AIMessage` | `ai` | Una risposta precedente del modello, in una conversazione su più turni |
+| `HumanMessage`  | `human`  | La richiesta dell'utente                                                         |
+| `AIMessage`     | `ai`     | Una risposta precedente del modello, in una conversazione su più turni           |
 
 Le tre classi si importano da `@langchain/core/messages`.
 
@@ -162,17 +162,19 @@ Lo stesso file chiede poi come leggere un file CSV in Node.js, con un messaggio 
 
 Alcuni casi d'uso tipici:
 
-- un agente di assistenza clienti, con un tono e delle regole precise
-- un esperto tecnico, con conoscenze di un dominio
-- un moderatore di contenuti, con dei criteri da applicare
+- Un agente di assistenza clienti, con un tono e delle regole precise
+- Un esperto tecnico, con conoscenze di un dominio
+- Un moderatore di contenuti, con dei criteri da applicare
 
 ### Conversazioni su più turni
 
-Il modello non ricorda le chiamate precedenti. Per continuare una conversazione devi inviare ogni volta tutta la cronologia, comprese le sue risposte:
+Il modello non ricorda le chiamate precedenti. Per continuare una conversazione bisogna inviare ogni volta tutta la cronologia, comprese le sue risposte:
 
 ```ts
 const conversation: BaseMessage[] = [
-  new SystemMessage("You are a helpful math tutor. Explain concepts clearly with examples."),
+  new SystemMessage(
+    "You are a helpful math tutor. Explain concepts clearly with examples.",
+  ),
   new HumanMessage("What is a prime number?"),
 ];
 
@@ -184,14 +186,14 @@ conversation.push(new HumanMessage("Is 1 a prime number?"));
 const secondAnswer = await llm.invoke(conversation);
 ```
 
-`firstAnswer` è già un `AIMessage`, quindi puoi aggiungerlo così com'è alla cronologia. `BaseMessage` è il tipo comune a tutti i messaggi.
+`firstAnswer` è già un `AIMessage`, quindi si può aggiungere così com'è alla cronologia. `BaseMessage` è il tipo comune a tutti i messaggi.
 
 ### Buone pratiche per i messaggi di sistema
 
-1. **Sii specifico**: descrivi con chiarezza il ruolo e il comportamento.
-2. **Fissa dei vincoli**: di' cosa includere e cosa evitare.
-3. **Definisci il formato**: spiega come deve essere strutturata la risposta.
-4. **Resta conciso**: un messaggio di sistema deve essere chiaro, non lunghissimo.
+1. **Essere specifici**: descrivere con chiarezza il ruolo e il comportamento.
+2. **Fissare dei vincoli**: dire cosa includere e cosa evitare.
+3. **Definire il formato**: spiegare come deve essere strutturata la risposta.
+4. **Restare concisi**: un messaggio di sistema deve essere chiaro, non lunghissimo.
 
 ## Tecnica 3: prompt orientati al ragionamento
 
@@ -199,12 +201,12 @@ Alcuni compiti richiedono più passaggi: un problema di aritmetica, un ragioname
 
 La tecnica classica si chiama **chain-of-thought** (catena di ragionamento): si aggiunge al prompt una frase come _"Let's think step by step"_ e il modello scrive tutto il ragionamento prima della risposta.
 
-In un'applicazione, però, il testo del ragionamento non è il risultato che ti serve. È lungo, e non è una traccia affidabile di come il modello è arrivato alla risposta: non usarlo per fare debug. Conviene chiedere al modello di **lavorare con cura** e di restituire:
+In un'applicazione, però, il testo del ragionamento non è il risultato che serve. È lungo, e non è una traccia affidabile di come il modello è arrivato alla risposta: non va usato per fare debug. Conviene chiedere al modello di **lavorare con cura** e di restituire:
 
-- una **risposta breve**, adatta a chi la legge
-- un **risultato verificabile**: i calcoli, un test, una citazione, le chiamate ai tool
+- Una **risposta breve**, adatta a chi la legge
+- Un **risultato verificabile**: i calcoli, un test, una citazione, le chiamate ai tool
 
-Puoi controllare questi elementi con il codice o a mano, senza fidarti del ragionamento.
+Questi elementi si controllano con il codice o a mano, senza fidarsi del ragionamento.
 
 ### Risposta diretta e risposta verificabile
 
@@ -226,7 +228,7 @@ Reply with:
 - then the arithmetic that checks it, one operation per line
 ```
 
-Ogni riga dei calcoli si controlla in un attimo. L'esempio calcola anche la risposta attesa nel codice, così puoi confrontarla con quella del modello:
+Ogni riga dei calcoli si controlla in un attimo. L'esempio calcola anche la risposta attesa nel codice, così possiamo confrontarla con quella del modello:
 
 ```ts
 const expectedApples = 15 - 4 - 3 + 12;
@@ -234,7 +236,7 @@ const expectedApples = 15 - 4 - 3 + 12;
 
 ### Few-shot per fissare il formato
 
-Puoi combinare questa tecnica con il few-shot: un esempio risolto mostra il formato dei passaggi.
+Questa tecnica si può combinare con il few-shot: un esempio risolto mostra il formato dei passaggi.
 
 ```text
 Problem: A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?
@@ -262,19 +264,19 @@ Chi legge riceve una raccomandazione e i motivi principali, non pagine di appunt
 
 ### Quando usarli
 
-- problemi matematici
-- ragionamenti logici
-- decisioni in più passaggi
-- analisi del codice e debug, verificando le conclusioni con dei test
+- Problemi matematici
+- Ragionamenti logici
+- Decisioni in più passaggi
+- Analisi del codice e debug, verificando le conclusioni con dei test
 
 ## Tecnica 4: prompt template
 
 Un **prompt template** è un prompt con dei segnaposto, da riempire ogni volta con valori diversi. I vantaggi:
 
-- **riuso**: lo scrivi una volta e lo usi molte volte
-- **coerenza**: compiti simili usano la stessa struttura
-- **manutenzione**: lo modifichi in un solo punto
-- **variabili esplicite**: sai sempre quali valori servono
+- **Riuso**: si scrive una volta e si usa molte volte
+- **Coerenza**: compiti simili usano la stessa struttura
+- **Manutenzione**: si modifica in un solo punto
+- **Variabili esplicite**: è sempre chiaro quali valori servono
 
 Tutti i template del capitolo sono in [prompts.ts](./esempi/prompts.ts). [04-format-templates.ts](./esempi/04-format-templates.ts) li formatta e stampa il risultato. Formattare un template non chiama il modello, quindi questo esempio funziona anche senza API key. Le classi si importano da `@langchain/core/prompts`.
 
@@ -291,7 +293,9 @@ Text: {text}
 Sentiment:`,
 );
 
-const sentimentPrompt = await sentimentTemplate.format({ text: "This product is amazing! I love it!" });
+const sentimentPrompt = await sentimentTemplate.format({
+  text: "This product is amazing! I love it!",
+});
 ```
 
 `format()` restituisce una `Promise`, quindi va usato con `await`. Il risultato:
@@ -304,9 +308,9 @@ Text: This product is amazing! I love it!
 Sentiment:
 ```
 
-`fromTemplate` ricava i nomi delle variabili dalla stringa, sia durante l'esecuzione (`sentimentTemplate.inputVariables` vale `["text"]`) sia per TypeScript. Se scrivi `format({ txt: "..." })`, il type-check segnala che manca la proprietà `text`.
+`fromTemplate` ricava i nomi delle variabili dalla stringa, sia durante l'esecuzione (`sentimentTemplate.inputVariables` vale `["text"]`) sia per TypeScript. Con `format({ txt: "..." })`, il type-check segnala che manca la proprietà `text`.
 
-Se il prompt deve contenere delle parentesi graffe vere, per esempio un esempio di JSON, raddoppiale: `{{"label": "positive"}}` diventa `{"label": "positive"}`.
+Se il prompt deve contenere delle parentesi graffe vere, per esempio un esempio di JSON, vanno raddoppiate: `{{"label": "positive"}}` diventa `{"label": "positive"}`.
 
 ### ChatPromptTemplate
 
@@ -320,7 +324,8 @@ export const roleTemplate = ChatPromptTemplate.fromMessages([
 
 const messages = await roleTemplate.formatMessages({
   role: "writing tutor",
-  instructions: "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
+  instructions:
+    "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
   user_input: "Make this better: The thing was very good and I liked it a lot.",
 });
 ```
@@ -334,13 +339,13 @@ const messages = await roleTemplate.formatMessages({
 
 Con lo stesso template, l'esempio crea anche un revisore di codice. Nello stesso modo, `emailTemplate` usa quattro variabili (`tone`, `subject`, `recipient`, `key_points`) per scrivere email diverse con un'unica struttura.
 
-`fromMessages`, a differenza di `fromTemplate`, non comunica a TypeScript i nomi delle variabili. Se ne dimentichi una, te ne accorgi solo durante l'esecuzione:
+`fromMessages`, a differenza di `fromTemplate`, non comunica a TypeScript i nomi delle variabili. Se ne manca una, l'errore compare solo durante l'esecuzione:
 
 ```text
 Error: Missing value for input variable `user_input`
 ```
 
-Se un valore resta sempre lo stesso, puoi fissarlo una volta per tutte con `partial()`: `await roleTemplate.partial({ role: "writing tutor" })` restituisce un nuovo template che chiede solo `instructions` e `user_input`.
+Se un valore resta sempre lo stesso, si può fissare una volta per tutte con `partial()`: `await roleTemplate.partial({ role: "writing tutor" })` restituisce un nuovo template che chiede solo `instructions` e `user_input`.
 
 ### MessagesPlaceholder: la cronologia della conversazione
 
@@ -348,13 +353,16 @@ Un agente che conversa deve includere i messaggi precedenti. `MessagesPlaceholde
 
 ```ts
 export const conversationalTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful AI assistant. Maintain context from previous messages."],
+  [
+    "system",
+    "You are a helpful AI assistant. Maintain context from previous messages.",
+  ],
   new MessagesPlaceholder("chat_history"),
   ["human", "{input}"],
 ]);
 ```
 
-Al posto di `chat_history` il template inserisce tutti i messaggi che gli passi, anche nessuno. Con uno scambio già nella cronologia, l'esempio 4 stampa:
+Al posto di `chat_history` il template inserisce tutti i messaggi che gli passiamo, anche nessuno. Con uno scambio già nella cronologia, l'esempio 4 stampa:
 
 ```text
 [system] You are a helpful AI assistant. Maintain context from previous messages.
@@ -363,7 +371,7 @@ Al posto di `chat_history` il template inserisce tutti i messaggi che gli passi,
 [human] What's the population of that city?
 ```
 
-`chat_history` è una variabile obbligatoria come le altre: all'inizio della conversazione passa una lista vuota.
+`chat_history` è una variabile obbligatoria come le altre: all'inizio della conversazione si passa una lista vuota.
 
 ### Usare i template con il modello
 
@@ -383,7 +391,10 @@ for (const text of texts) {
 Per la conversazione, l'esempio aggiunge ogni scambio alla cronologia, così il secondo turno può chiedere la popolazione di _"that city"_:
 
 ```ts
-const response = await conversationChain.invoke({ chat_history: chatHistory, input });
+const response = await conversationChain.invoke({
+  chat_history: chatHistory,
+  input,
+});
 chatHistory.push(new HumanMessage(input), response);
 ```
 
@@ -391,9 +402,9 @@ chatHistory.push(new HumanMessage(input), response);
 
 1. **Nomi chiari per le variabili**: `user_input`, non `x`.
 2. **Valori fissi con `partial()`**: non ripetere a ogni chiamata un valore che non cambia.
-3. **Documentazione**: scrivi in un commento a cosa serve ogni template.
-4. **Validazione**: controlla gli input prima di formattare il template.
-5. **Riuso**: progetta template generici, che vadano bene per compiti simili.
+3. **Documentazione**: scrivere in un commento a cosa serve ogni template.
+4. **Validazione**: controllare gli input prima di formattare il template.
+5. **Riuso**: progettare template generici, che vadano bene per compiti simili.
 
 ## Combinare le tecniche
 
@@ -401,15 +412,21 @@ Le tecniche si combinano bene. `mathTutorTemplate`, in [prompts.ts](./esempi/pro
 
 ```ts
 export const mathTutorTemplate = ChatPromptTemplate.fromMessages([
-  ["system", `You are a patient math tutor for middle school students.
+  [
+    "system",
+    `You are a patient math tutor for middle school students.
 
 Rules:
 - Work through each problem carefully before answering.
 - Reply with the final answer on the first line.
 - Then list the calculations that check it, one operation per line.
-- Do not include your intermediate notes or any other text.`],
+- Do not include your intermediate notes or any other text.`,
+  ],
   // Few-shot example: shows the expected format with a solved problem.
-  ["human", "A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?"],
+  [
+    "human",
+    "A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?",
+  ],
   ["ai", "Answer: 26 cookies\n24 - 8 = 16\n16 + 10 = 26"],
   new MessagesPlaceholder("chat_history"),
   ["human", "{question}"],
@@ -425,45 +442,45 @@ Rules:
 
 ## Quando usare ogni tecnica
 
-| Tecnica | Usala per |
-|---|---|
-| Zero-shot | Classificazioni semplici, domande di cultura generale, formattazioni standard |
-| Few-shot | Compiti di un dominio specifico, formati di output personalizzati, risposte zero-shot poco coerenti |
-| Messaggio di sistema | Definire ruolo e personalità, fissare regole di comportamento, vincolare l'output |
-| Prompt orientati al ragionamento | Matematica, logica, decisioni in più passaggi, analisi complesse |
-| Prompt template | Compiti ripetuti, agenti, applicazioni in produzione |
+| Tecnica                          | Si usa per                                                                                          |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Zero-shot                        | Classificazioni semplici, domande di cultura generale, formattazioni standard                       |
+| Few-shot                         | Compiti di un dominio specifico, formati di output personalizzati, risposte zero-shot poco coerenti |
+| Messaggio di sistema             | Definire ruolo e personalità, fissare regole di comportamento, vincolare l'output                   |
+| Prompt orientati al ragionamento | Matematica, logica, decisioni in più passaggi, analisi complesse                                    |
+| Prompt template                  | Compiti ripetuti, agenti, applicazioni in produzione                                                |
 
 In generale:
 
-1. **Parti semplice**: prova lo zero-shot prima di aggiungere esempi.
-2. **Sii specifico nel messaggio di sistema**.
-3. **Chiedi risultati verificabili** per i compiti complessi, non lunghi ragionamenti.
-4. **Trasforma in template** i prompt che usi più di una volta.
-5. **Prova e migliora**: correggi i prompt in base alle risposte che ottieni.
+1. **Partire dal semplice**: provare lo zero-shot prima di aggiungere esempi.
+2. **Essere specifici nel messaggio di sistema**.
+3. **Chiedere risultati verificabili** per i compiti complessi, non lunghi ragionamenti.
+4. **Trasformare in template** i prompt che si usano più di una volta.
+5. **Provare e migliorare**: correggere i prompt in base alle risposte ottenute.
 
 ## Riepilogo
 
-| Concetto | In breve | Nel codice |
-|---|---|---|
-| Zero-shot | Il compito, senza esempi | `await llm.invoke(prompt)` |
-| Few-shot | Alcuni esempi risolti prima del compito | Esempi nel testo, oppure coppie `human`/`ai` |
-| Messaggio di sistema | Ruolo, regole e formato | `new SystemMessage("...")` |
-| Conversazione su più turni | Si invia ogni volta tutta la cronologia | `conversation.push(response)` |
-| Prompt orientato al ragionamento | Lavoro accurato, risposta breve e verificabile | _"Reply with the final answer, then the arithmetic"_ |
-| `PromptTemplate` | Un template che produce una stringa | `PromptTemplate.fromTemplate("... {text}")` |
-| `ChatPromptTemplate` | Un template che produce una lista di messaggi | `ChatPromptTemplate.fromMessages([["system", "..."], ["human", "{input}"]])` |
-| `MessagesPlaceholder` | Il posto per la cronologia | `new MessagesPlaceholder("chat_history")` |
-| `pipe()` | Collega un template al modello | `template.pipe(llm)` |
+| Concetto                         | In breve                                       | Nel codice                                                                   |
+| -------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| Zero-shot                        | Il compito, senza esempi                       | `await llm.invoke(prompt)`                                                   |
+| Few-shot                         | Alcuni esempi risolti prima del compito        | Esempi nel testo, oppure coppie `human`/`ai`                                 |
+| Messaggio di sistema             | Ruolo, regole e formato                        | `new SystemMessage("...")`                                                   |
+| Conversazione su più turni       | Si invia ogni volta tutta la cronologia        | `conversation.push(response)`                                                |
+| Prompt orientato al ragionamento | Lavoro accurato, risposta breve e verificabile | _"Reply with the final answer, then the arithmetic"_                         |
+| `PromptTemplate`                 | Un template che produce una stringa            | `PromptTemplate.fromTemplate("... {text}")`                                  |
+| `ChatPromptTemplate`             | Un template che produce una lista di messaggi  | `ChatPromptTemplate.fromMessages([["system", "..."], ["human", "{input}"]])` |
+| `MessagesPlaceholder`            | Il posto per la cronologia                     | `new MessagesPlaceholder("chat_history")`                                    |
+| `pipe()`                         | Collega un template al modello                 | `template.pipe(llm)`                                                         |
 
 ## Prossimi passi
 
 Finora le risposte del modello erano testo libero. Per controllarle abbiamo chiesto un formato preciso nel prompt, ma niente garantisce che il modello lo rispetti.
 
-Nel [capitolo 10](../10-output-strutturato/) imparerai a ottenere un **output strutturato**: oggetti con uno schema Zod, che il codice può leggere direttamente.
+Nel [capitolo 10](../10-output-strutturato/) vedremo come ottenere un **output strutturato**: oggetti con uno schema Zod, che il codice può leggere direttamente.
 
-Le tecniche di questo capitolo valgono in ogni nodo che chiama un modello. In un grafo puoi usare un template dentro un nodo, con `template.pipe(llm)`, e passargli i messaggi dello stato come cronologia.
+Le tecniche di questo capitolo valgono in ogni nodo che chiama un modello. In un grafo si può usare un template dentro un nodo, con `template.pipe(llm)`, e passargli i messaggi dello stato come cronologia.
 
 ---
 
 **Capitolo precedente**: [Capitolo 8 - Routing con Command](../08-routing-con-command/)
-**Capitolo successivo**: [Capitolo 10 - Output strutturato](../10-output-strutturato/): impara a ottenere dal modello oggetti con uno schema preciso.
+**Capitolo successivo**: [Capitolo 10 - Output strutturato](../10-output-strutturato/): come ottenere dal modello oggetti con uno schema preciso.

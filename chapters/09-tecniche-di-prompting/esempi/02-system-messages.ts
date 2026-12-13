@@ -11,9 +11,15 @@
  *   npx tsx --env-file=.env chapters/09-tecniche-di-prompting/esempi/02-system-messages.ts
  */
 import { ChatAnthropic } from "@langchain/anthropic";
-import { type BaseMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
+import {
+  type BaseMessage,
+  HumanMessage,
+  SystemMessage,
+} from "@langchain/core/messages";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 function printSection(title: string): void {
   console.log("\n" + "=".repeat(60));
@@ -62,7 +68,9 @@ console.log(expertResponse.text);
 // ---------------------------------------------------------------------------
 
 const conversation: BaseMessage[] = [
-  new SystemMessage("You are a helpful math tutor. Explain concepts clearly with examples."),
+  new SystemMessage(
+    "You are a helpful math tutor. Explain concepts clearly with examples.",
+  ),
   new HumanMessage("What is a prime number?"),
 ];
 

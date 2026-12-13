@@ -10,7 +10,9 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Zero-shot: only the task description

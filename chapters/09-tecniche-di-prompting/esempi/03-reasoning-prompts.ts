@@ -15,7 +15,9 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 function printSection(title: string): void {
   console.log("\n" + "=".repeat(60));
@@ -60,7 +62,8 @@ console.log(`\nExpected answer (computed in code): ${expectedApples}`);
 
 const expectedBooks = 45 - 12 - 8 + 20;
 
-const fewShotResponse = await llm.invoke(`Solve these word problems. Show each calculation on its own line, then the answer.
+const fewShotResponse =
+  await llm.invoke(`Solve these word problems. Show each calculation on its own line, then the answer.
 
 Problem: A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?
 
@@ -86,7 +89,8 @@ console.log(`\nExpected answer (computed in code): ${expectedBooks}`);
 // Example 4: a decision with a concise rationale
 // ---------------------------------------------------------------------------
 
-const decisionResponse = await llm.invoke(`Situation: A company wants to launch a new feature. The engineering team says it will take 3 weeks.
+const decisionResponse =
+  await llm.invoke(`Situation: A company wants to launch a new feature. The engineering team says it will take 3 weeks.
 The marketing team wants it in 2 weeks for a planned campaign. The CEO says it must be perfect
 before launch.
 
