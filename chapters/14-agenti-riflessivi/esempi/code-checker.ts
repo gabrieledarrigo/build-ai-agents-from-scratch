@@ -57,7 +57,10 @@ function compilerErrors(code: string): string[] {
   const api = new API({
     cwd: PROJECT_DIR,
     fs: createVirtualFileSystem({
-      [CONFIG_FILE]: JSON.stringify({ compilerOptions, files: ["solution.ts"] }),
+      [CONFIG_FILE]: JSON.stringify({
+        compilerOptions,
+        files: ["solution.ts"],
+      }),
       [SOURCE_FILE]: code,
     }),
   });
@@ -72,9 +75,13 @@ function compilerErrors(code: string): string[] {
     // Syntax errors first: when the code doesn't parse, type errors add little.
     const syntactic = project.program.getSyntacticDiagnostics(SOURCE_FILE);
     const diagnostics =
-      syntactic.length > 0 ? syntactic : project.program.getSemanticDiagnostics(SOURCE_FILE);
+      syntactic.length > 0
+        ? syntactic
+        : project.program.getSemanticDiagnostics(SOURCE_FILE);
 
-    return diagnostics.slice(0, MAX_COMPILER_ERRORS).map((d) => formatDiagnostic(code, d));
+    return diagnostics
+      .slice(0, MAX_COMPILER_ERRORS)
+      .map((d) => formatDiagnostic(code, d));
   } finally {
     api.close();
   }

@@ -21,7 +21,9 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
 import { runCodeCheck } from "./code-checker.ts";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 /** Stop after this many drafts, even if the code is not production-ready. */
 export const MAX_ITERATIONS = 4;
@@ -31,22 +33,35 @@ export const MAX_ITERATIONS = 4;
 // ---------------------------------------------------------------------------
 
 /** A score from 1 to 10, described for the model. */
-const score = (description: string) => z.number().int().min(1).max(10).describe(description);
+const score = (description: string) =>
+  z.number().int().min(1).max(10).describe(description);
 
 export const CodeReflectionSchema = z
   .object({
-    correctnessScore: score("Score from 1-10 for correctness (Does it work? Any bugs?)"),
-    qualityScore: score("Score from 1-10 for code quality (Readability, efficiency, best practices)"),
+    correctnessScore: score(
+      "Score from 1-10 for correctness (Does it work? Any bugs?)",
+    ),
+    qualityScore: score(
+      "Score from 1-10 for code quality (Readability, efficiency, best practices)",
+    ),
     completenessScore: score(
       "Score from 1-10 for completeness (Handles edge cases? Has error handling?)",
     ),
-    documentationScore: score("Score from 1-10 for documentation (Comments, JSDoc, clarity)"),
+    documentationScore: score(
+      "Score from 1-10 for documentation (Comments, JSDoc, clarity)",
+    ),
 
-    strengths: z.array(z.string()).describe("What the code does well (2-4 points)"),
-    weaknesses: z.array(z.string()).describe("What needs improvement (2-4 points)"),
+    strengths: z
+      .array(z.string())
+      .describe("What the code does well (2-4 points)"),
+    weaknesses: z
+      .array(z.string())
+      .describe("What needs improvement (2-4 points)"),
     specificImprovements: z
       .array(z.string())
-      .describe("Concrete, actionable improvements to make (3-5 specific suggestions)"),
+      .describe(
+        "Concrete, actionable improvements to make (3-5 specific suggestions)",
+      ),
 
     isProductionReady: z
       .boolean()
@@ -58,8 +73,16 @@ export type CodeReflection = z.infer<typeof CodeReflectionSchema>;
 
 /** The overall quality score: the average of the four scores. */
 export function averageScore(reflection: CodeReflection): number {
-  const { correctnessScore, qualityScore, completenessScore, documentationScore } = reflection;
-  return (correctnessScore + qualityScore + completenessScore + documentationScore) / 4;
+  const {
+    correctnessScore,
+    qualityScore,
+    completenessScore,
+    documentationScore,
+  } = reflection;
+  return (
+    (correctnessScore + qualityScore + completenessScore + documentationScore) /
+    4
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -115,7 +138,9 @@ async function generator(state: State): Promise<Update> {
   let prompt: string;
 
   if (state.reflection === undefined) {
-    console.log(`\n[generator] Iteration ${iteration}: writing the first draft`);
+    console.log(
+      `\n[generator] Iteration ${iteration}: writing the first draft`,
+    );
 
     prompt = `Generate TypeScript code for the following task:
 ${state.task}
@@ -220,7 +245,9 @@ Provide detailed, structured feedback.`),
       `documentation ${reflection.documentationScore} ` +
       `→ average ${averageScore(reflection).toFixed(1)}/10`,
   );
-  console.log(`[reflector] Production ready: ${reflection.isProductionReady ? "YES" : "NO"}`);
+  console.log(
+    `[reflector] Production ready: ${reflection.isProductionReady ? "YES" : "NO"}`,
+  );
 
   // The reducer of allReflections appends this one to the history.
   return { reflection, allReflections: [reflection] };
@@ -231,7 +258,9 @@ Provide detailed, structured feedback.`),
 // ---------------------------------------------------------------------------
 
 function finalizer(state: State): Update {
-  const finalScore = state.reflection ? averageScore(state.reflection).toFixed(1) : "n/a";
+  const finalScore = state.reflection
+    ? averageScore(state.reflection).toFixed(1)
+    : "n/a";
   console.log(`\n[finalizer] Final quality score: ${finalScore}/10`);
 
   return { finalCode: state.currentCode };
@@ -254,11 +283,15 @@ function shouldContinue(state: State): "improve" | "finalize" {
   }
 
   if (state.iteration >= MAX_ITERATIONS) {
-    console.log(`[should_continue] Max iterations (${MAX_ITERATIONS}) reached: finalizing`);
+    console.log(
+      `[should_continue] Max iterations (${MAX_ITERATIONS}) reached: finalizing`,
+    );
     return "finalize";
   }
 
-  console.log("[should_continue] Code needs improvement: back to the generator");
+  console.log(
+    "[should_continue] Code needs improvement: back to the generator",
+  );
   return "improve";
 }
 
