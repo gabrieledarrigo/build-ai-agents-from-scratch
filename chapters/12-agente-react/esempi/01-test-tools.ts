@@ -16,17 +16,31 @@ for (const t of tools) {
 }
 
 console.log("\ncalculator, valid expressions:");
-for (const expression of ["15 * 23 + 100", "2.2 * 1000000 * 2", "330 / 299792458", "2 ^ 10"]) {
+for (const expression of [
+  "15 * 23 + 100",
+  "2.2 * 1000000 * 2",
+  "330 / 299792458",
+  "2 ^ 10",
+]) {
   console.log(`  ${expression}  →  ${await calculator.invoke({ expression })}`);
 }
 
 console.log("\ncalculator, invalid expressions:");
-for (const expression of ["2 ** 10", "15 * ", "population * 2", "process.exit()"]) {
+for (const expression of [
+  "2 ** 10",
+  "15 * ",
+  "population * 2",
+  "process.exit()",
+]) {
   console.log(`  ${expression}  →  ${await calculator.invoke({ expression })}`);
 }
 
 console.log("\nweb_search:");
-for (const query of ["Paris population", "Eiffel Tower height", "Best pizza in Naples"]) {
+for (const query of [
+  "Paris population",
+  "Eiffel Tower height",
+  "Best pizza in Naples",
+]) {
   console.log(`  ${query}  →  ${await webSearch.invoke({ query })}`);
 }
 

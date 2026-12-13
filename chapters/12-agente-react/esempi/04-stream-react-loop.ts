@@ -41,7 +41,9 @@ try {
   }
 } catch (error) {
   if (error instanceof GraphRecursionError) {
-    console.log(`Stopped: the agent did not finish within the step limit.\n${error.message}`);
+    console.log(
+      `Stopped: the agent did not finish within the step limit.\n${error.message}`,
+    );
   } else {
     throw error;
   }
