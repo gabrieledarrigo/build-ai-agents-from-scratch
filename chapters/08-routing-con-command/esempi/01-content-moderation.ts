@@ -12,7 +12,13 @@
  * Run with:
  *   npx tsx chapters/08-routing-con-command/esempi/01-content-moderation.ts
  */
-import { Annotation, Command, END, START, StateGraph } from "@langchain/langgraph";
+import {
+  Annotation,
+  Command,
+  END,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
 const ContentState = Annotation.Root({
   /** The content to moderate (input). */
@@ -46,16 +52,25 @@ function checkContent(state: State): Command<unknown, Update, ModerationRoute> {
 
   if (bannedWords.some((word) => content.includes(word))) {
     console.log("[check_content] Content violates policy → reject_content");
-    return new Command({ goto: "reject_content", update: { decision: "rejected" } });
+    return new Command({
+      goto: "reject_content",
+      update: { decision: "rejected" },
+    });
   }
 
   if (content.includes("buy now") || content.includes("click here")) {
     console.log("[check_content] Content needs review → review_content");
-    return new Command({ goto: "review_content", update: { decision: "needs_review" } });
+    return new Command({
+      goto: "review_content",
+      update: { decision: "needs_review" },
+    });
   }
 
   console.log("[check_content] Content is clean → approve_content");
-  return new Command({ goto: "approve_content", update: { decision: "approved" } });
+  return new Command({
+    goto: "approve_content",
+    update: { decision: "approved" },
+  });
 }
 
 function approveContent(_state: State): Update {
@@ -70,7 +85,9 @@ function reviewContent(_state: State): Update {
 
 function rejectContent(_state: State): Update {
   console.log("[reject_content] Content rejected");
-  return { message: "❌ Your content violates our policies and cannot be published." };
+  return {
+    message: "❌ Your content violates our policies and cannot be published.",
+  };
 }
 
 // ---------------------------------------------------------------------------

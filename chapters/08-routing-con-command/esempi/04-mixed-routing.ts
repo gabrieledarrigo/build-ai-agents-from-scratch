@@ -16,7 +16,13 @@
  * Run with:
  *   npx tsx chapters/08-routing-con-command/esempi/04-mixed-routing.ts
  */
-import { Annotation, Command, END, START, StateGraph } from "@langchain/langgraph";
+import {
+  Annotation,
+  Command,
+  END,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
 const SubmissionState = Annotation.Root({
   /** The submitted content: plain text or an image file name (input). */
@@ -35,7 +41,9 @@ type Update = typeof SubmissionState.Update;
 // ---------------------------------------------------------------------------
 
 /** Send images and text to different processing nodes. */
-function detectType(state: State): Command<unknown, Update, "process_text" | "process_image"> {
+function detectType(
+  state: State,
+): Command<unknown, Update, "process_text" | "process_image"> {
   const isImage = /\.(png|jpe?g|gif)$/i.test(state.submission);
   console.log(`[detect_type] Detected ${isImage ? "an image" : "text"}`);
 
@@ -80,15 +88,23 @@ function requestChanges(state: State): Update {
 // ---------------------------------------------------------------------------
 
 const graph = new StateGraph(SubmissionState)
-  .addNode("detect_type", detectType, { ends: ["process_text", "process_image"] })
+  .addNode("detect_type", detectType, {
+    ends: ["process_text", "process_image"],
+  })
   .addNode("process_text", processText)
   .addNode("process_image", processImage)
   .addNode("publish", publish)
   .addNode("request_changes", requestChanges)
   .addEdge(START, "detect_type")
   // The same routing function after two different nodes.
-  .addConditionalEdges("process_text", routeByQuality, ["publish", "request_changes"])
-  .addConditionalEdges("process_image", routeByQuality, ["publish", "request_changes"])
+  .addConditionalEdges("process_text", routeByQuality, [
+    "publish",
+    "request_changes",
+  ])
+  .addConditionalEdges("process_image", routeByQuality, [
+    "publish",
+    "request_changes",
+  ])
   .addEdge("publish", END)
   .addEdge("request_changes", END)
   .compile();
