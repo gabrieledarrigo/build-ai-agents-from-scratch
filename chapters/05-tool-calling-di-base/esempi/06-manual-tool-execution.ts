@@ -11,16 +11,24 @@
  *   npx tsx --env-file=.env chapters/05-tool-calling-di-base/esempi/06-manual-tool-execution.ts
  */
 import { ChatAnthropic } from "@langchain/anthropic";
-import { type BaseMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
+import {
+  type BaseMessage,
+  HumanMessage,
+  ToolMessage,
+} from "@langchain/core/messages";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import { tools } from "./tools.ts";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 const llmWithTools = llm.bindTools(tools);
 
 // Look up tools by the name the model uses in its tool calls.
 // StructuredToolInterface is the type that all the tools share.
-const toolsByName = new Map<string, StructuredToolInterface>(tools.map((t) => [t.name, t]));
+const toolsByName = new Map<string, StructuredToolInterface>(
+  tools.map((t) => [t.name, t]),
+);
 
 // ---------------------------------------------------------------------------
 // Step 1: the user asks a question

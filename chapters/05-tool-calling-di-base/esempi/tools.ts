@@ -85,11 +85,18 @@ export const tripCostCalculator = tool(
       "Useful for budgeting travel plans.",
     schema: z.object({
       flightCost: z.number().describe("Round-trip flight cost, in dollars"),
-      hotelCostPerNight: z.number().describe("Hotel cost per night, in dollars"),
+      hotelCostPerNight: z
+        .number()
+        .describe("Hotel cost per night, in dollars"),
       numNights: z.number().int().describe("Number of nights at the hotel"),
     }),
   },
 );
 
 /** All the tools above, ready to be bound to a model. */
-export const tools = [addNumbers, multiplyNumbers, getWeather, tripCostCalculator];
+export const tools = [
+  addNumbers,
+  multiplyNumbers,
+  getWeather,
+  tripCostCalculator,
+];
