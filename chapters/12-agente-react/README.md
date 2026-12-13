@@ -4,16 +4,14 @@ ReAct (da _Reasoning + Acting_, cioè ragionare e agire) è uno dei pattern agen
 
 In questo capitolo costruiamo un agente ReAct con LangGraph.js: un assistente di ricerca che sa fare calcoli, cercare informazioni e controllare il meteo.
 
-## Cosa imparerai
+## Obiettivi
 
-Alla fine del capitolo saprai:
-
-- spiegare come funziona il ciclo ReAct: decidere, agire, osservare, ripetere
-- costruire un agente ReAct con un nodo di ragionamento, un nodo dei tool e un arco condizionale che li collega in un ciclo
-- scrivere tool che restituiscono gli errori come testo, così l'agente può correggersi
-- ricostruire la traccia di esecuzione dell'agente dai messaggi dello stato
-- seguire il ciclo mentre gira, con `stream()`
-- limitare il numero di passi, perché l'agente non giri all'infinito
+- Spiegare come funziona il ciclo ReAct: decidere, agire, osservare, ripetere
+- Costruire un agente ReAct con un nodo di ragionamento, un nodo dei tool e un arco condizionale che li collega in un ciclo
+- Scrivere tool che restituiscono gli errori come testo, così l'agente può correggersi
+- Ricostruire la traccia di esecuzione dell'agente dai messaggi dello stato
+- Seguire il ciclo mentre gira, con `stream()`
+- Limitare il numero di passi, perché l'agente non giri all'infinito
 
 ## Eseguire gli esempi
 
@@ -26,17 +24,17 @@ npx tsx --env-file=.env chapters/12-agente-react/esempi/03-execution-trace.ts
 npx tsx --env-file=.env chapters/12-agente-react/esempi/04-stream-react-loop.ts
 ```
 
-Il primo esempio chiama i tool direttamente e non serve una API key. Gli altri chiamano Claude: copia `.env.example` in `.env` e inserisci la tua API key di Anthropic, che trovi su [console.anthropic.com](https://console.anthropic.com/).
+Il primo esempio chiama i tool direttamente e non serve una API key. Gli altri chiamano Claude: copiare `.env.example` in `.env` e inserire la propria API key di Anthropic, che si trova su [console.anthropic.com](https://console.anthropic.com/).
 
-| File | Contenuto |
-|---|---|
-| [tools.ts](./esempi/tools.ts) | I tre tool dell'agente: `calculator`, `web_search` e `get_weather`. Gli altri file lo importano |
-| [react-agent.ts](./esempi/react-agent.ts) | Lo stato, i nodi, la funzione di routing e il grafo dell'agente |
-| [trace.ts](./esempi/trace.ts) | Una funzione che stampa un messaggio come passo della traccia |
-| [01-test-tools.ts](./esempi/01-test-tools.ts) | Chiama i tool senza modello, anche con espressioni non valide |
-| [02-run-react-agent.ts](./esempi/02-run-react-agent.ts) | Esegue l'agente su tre domande, da uno a tre passi |
-| [03-execution-trace.ts](./esempi/03-execution-trace.ts) | Ricostruisce la traccia di esecuzione dallo stato finale |
-| [04-stream-react-loop.ts](./esempi/04-stream-react-loop.ts) | Segue il ciclo in streaming, con un limite al numero di passi |
+| File                                                        | Contenuto                                                                                       |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [tools.ts](./esempi/tools.ts)                               | I tre tool dell'agente: `calculator`, `web_search` e `get_weather`. Gli altri file lo importano |
+| [react-agent.ts](./esempi/react-agent.ts)                   | Lo stato, i nodi, la funzione di routing e il grafo dell'agente                                 |
+| [trace.ts](./esempi/trace.ts)                               | Una funzione che stampa un messaggio come passo della traccia                                   |
+| [01-test-tools.ts](./esempi/01-test-tools.ts)               | Chiama i tool senza modello, anche con espressioni non valide                                   |
+| [02-run-react-agent.ts](./esempi/02-run-react-agent.ts)     | Esegue l'agente su tre domande, da uno a tre passi                                              |
+| [03-execution-trace.ts](./esempi/03-execution-trace.ts)     | Ricostruisce la traccia di esecuzione dallo stato finale                                        |
+| [04-stream-react-loop.ts](./esempi/04-stream-react-loop.ts) | Segue il ciclo in streaming, con un limite al numero di passi                                   |
 
 ## Cos'è ReAct
 
@@ -44,10 +42,10 @@ Un agente che si limita a ragionare può pensare al problema, ma non può raccog
 
 ReAct unisce le due cose, alternando:
 
-1. **la decisione**: l'LLM stabilisce qual è il passo successivo
-2. **l'azione** (_action_): l'LLM chiama un tool per raccogliere un'informazione o fare un'operazione
-3. **l'osservazione** (_observation_): l'LLM riceve il risultato del tool
-4. **la ripetizione**: si torna al punto 1, finché il compito non è completo
+1. **La decisione**: l'LLM stabilisce qual è il passo successivo
+2. **L'azione** (_action_): l'LLM chiama un tool per raccogliere un'informazione o fare un'operazione
+3. **L'osservazione** (_observation_): l'LLM riceve il risultato del tool
+4. **La ripetizione**: si torna al punto 1, finché il compito non è completo
 
 ## Perché ReAct
 
@@ -64,19 +62,19 @@ Final answer: 15 × 23 = 345, and 345 + 100 = 445.
 
 `Status` è una breve frase che il modello scrive per l'utente prima di chiamare un tool. Non è tutto il ragionamento interno del modello, ma basta per capire cosa sta facendo. La traccia vera e propria sono le azioni e le osservazioni.
 
-Nella formulazione classica di ReAct, che hai visto nel [capitolo 11](../11-pattern-agentici/), questa riga si chiama `Thought` e contiene il ragionamento completo. Qui la chiamiamo `Status` perché chiediamo al modello solo una frase breve: il ragionamento completo è lungo e non è una traccia affidabile di come il modello decide, come abbiamo visto nel [capitolo 9](../09-tecniche-di-prompting/).
+Nella formulazione classica di ReAct, che abbiamo visto nel [capitolo 11](../11-pattern-agentici/), questa riga si chiama `Thought` e contiene il ragionamento completo. Qui la chiamiamo `Status` perché chiediamo al modello solo una frase breve: il ragionamento completo è lungo e non è una traccia affidabile di come il modello decide, come abbiamo visto nel [capitolo 9](../09-tecniche-di-prompting/).
 
 ### Un'esecuzione spiegabile
 
-- le chiamate ai tool e i loro risultati formano una traccia che puoi controllare
-- per fare il debug ti basta guardare la traccia, senza indovinare cosa ha pensato il modello
-- all'utente puoi mostrare una breve spiegazione, quando serve
+- Le chiamate ai tool e i loro risultati formano una traccia che si può controllare
+- Per fare il debug basta guardare la traccia, senza indovinare cosa ha pensato il modello
+- All'utente si può mostrare una breve spiegazione, quando serve
 
 ### Un agente che si adatta
 
-- l'agente decide il passo successivo in base a quello che ha appena osservato
-- non segue un piano fisso
-- se un tool restituisce un risultato inatteso, o un errore, può cambiare strada
+- L'agente decide il passo successivo in base a quello che ha appena osservato
+- Non segue un piano fisso
+- Se un tool restituisce un risultato inatteso, o un errore, può cambiare strada
 
 ## Il ciclo ReAct
 
@@ -100,35 +98,35 @@ L'LLM valuta quali informazioni gli servono e se per ottenerle deve usare un too
 
 In base alla conversazione e alle descrizioni dei tool, l'LLM sceglie:
 
-- quale tool usare
-- con quali argomenti
-- quando fermarsi e dare la risposta finale
+- Quale tool usare
+- Con quali argomenti
+- Quando fermarsi e dare la risposta finale
 
 ### 3. Integrare l'osservazione
 
 Il risultato di un tool:
 
-- viene aggiunto alla conversazione
-- è disponibile al passo successivo
-- influenza le azioni seguenti
+- Viene aggiunto alla conversazione
+- È disponibile al passo successivo
+- Influenza le azioni seguenti
 
 ### 4. Controllare le iterazioni
 
 Il ciclo continua finché:
 
-- l'agente non ha abbastanza informazioni
-- il compito non è completo
-- non si raggiunge il numero massimo di passi
+- L'agente non ha abbastanza informazioni
+- Il compito non è completo
+- Non si raggiunge il numero massimo di passi
 
 ## ReAct e gli altri pattern
 
-| Aspetto | ReAct | Agente con tool semplice | Plan-and-Execute |
-|---|---|---|---|
-| **Pianificazione** | Un passo alla volta | Nessuna | Tutta all'inizio |
-| **Trasparenza** | Molto alta | Bassa | Media |
-| **Flessibilità** | Si adatta a ogni passo | Si adatta | Piano fisso |
-| **Ragionamento** | Esplicito | Implicito | Nella fase di pianificazione |
-| **Debug** | Facile | Difficile | Medio |
+| Aspetto            | ReAct                  | Agente con tool semplice | Plan-and-Execute             |
+| ------------------ | ---------------------- | ------------------------ | ---------------------------- |
+| **Pianificazione** | Un passo alla volta    | Nessuna                  | Tutta all'inizio             |
+| **Trasparenza**    | Molto alta             | Bassa                    | Media                        |
+| **Flessibilità**   | Si adatta a ogni passo | Si adatta                | Piano fisso                  |
+| **Ragionamento**   | Esplicito              | Implicito                | Nella fase di pianificazione |
+| **Debug**          | Facile                 | Difficile                | Medio                        |
 
 Plan-and-Execute (pianifica ed esegui) prepara prima un piano completo e poi lo esegue: lo vedremo nel [capitolo 13](../13-agente-piano-ed-esecuzione/).
 
@@ -144,7 +142,7 @@ L'agente ha tre tool:
 - **`web_search`** cerca informazioni sul web
 - **`get_weather`** restituisce il meteo di una città
 
-`web_search` e `get_weather` sono finti: cercano la risposta in una piccola tabella scritta nel codice, così puoi provare l'agente senza registrarti ad altri servizi. In produzione chiameresti una API di ricerca e una del meteo.
+`web_search` e `get_weather` sono finti: cercano la risposta in una piccola tabella scritta nel codice, così l'agente si può provare senza registrarsi ad altri servizi. In produzione servirebbero una API di ricerca e una del meteo.
 
 Ogni tool si crea con `tool()`, passando la funzione e un oggetto con nome, descrizione e schema Zod degli argomenti. Il modello non vede il codice del tool: vede solo nome, descrizione e schema, e in base a questi decide quando usarlo e come.
 
@@ -166,7 +164,9 @@ export const calculator = tool(
       "Supports + - * / and parentheses, functions such as sqrt(x) and round(x, n), " +
       "and ^ for powers (write 2 ^ 10, not 2 ** 10).",
     schema: z.object({
-      expression: z.string().describe('A mathematical expression to evaluate, e.g. "25 * 4 + 10"'),
+      expression: z
+        .string()
+        .describe('A mathematical expression to evaluate, e.g. "25 * 4 + 10"'),
     }),
   },
 );
@@ -174,7 +174,7 @@ export const calculator = tool(
 
 #### Perché non `eval`
 
-L'originale Python calcolava l'espressione con `eval`. È una scelta pericolosa: l'espressione la scrive il modello, e il modello la ricava da testo che può arrivare dall'utente o da una pagina web. Con `eval`, chi controlla quel testo può far eseguire codice qualsiasi sulla tua macchina. In Python non basta neanche togliere le funzioni predefinite (`{"__builtins__": {}}`): esistono modi noti per aggirare questa protezione. In JavaScript vale lo stesso per `eval` e `new Function`.
+L'originale Python calcolava l'espressione con `eval`. È una scelta pericolosa: l'espressione la scrive il modello, e il modello la ricava da testo che può arrivare dall'utente o da una pagina web. Con `eval`, chi controlla quel testo può far eseguire codice qualsiasi sulla macchina che esegue l'agente. In Python non basta neanche togliere le funzioni predefinite (`{"__builtins__": {}}`): esistono modi noti per aggirare questa protezione. In JavaScript vale lo stesso per `eval` e `new Function`.
 
 `evaluate` di [mathjs](https://mathjs.org/) invece usa un proprio parser, che capisce solo numeri, operatori e funzioni matematiche. Un'espressione come `process.exit()` non esegue niente: dà l'errore `Undefined symbol process`.
 
@@ -194,7 +194,7 @@ calculator, invalid expressions:
   process.exit()  →  Error: Undefined symbol process. Fix the expression and try again.
 ```
 
-Prova sempre i tool da soli prima di darli a un agente: è molto più facile trovare un errore qui che in mezzo a una conversazione.
+Provare sempre i tool da soli prima di darli a un agente: è molto più facile trovare un errore qui che in mezzo a una conversazione.
 
 ### Passo 2: lo stato
 
@@ -219,15 +219,18 @@ La lista contiene tre tipi di messaggi:
 const llmWithTools = llm.bindTools(tools);
 
 async function reasoning(state: State): Promise<Update> {
-  const response = await llmWithTools.invoke([new SystemMessage(SYSTEM_PROMPT), ...state.messages]);
+  const response = await llmWithTools.invoke([
+    new SystemMessage(SYSTEM_PROMPT),
+    ...state.messages,
+  ]);
   return { messages: [response] };
 }
 ```
 
 `bindTools` invia al modello nome, descrizione e schema dei tool a ogni chiamata. La risposta è un `AIMessage` di due tipi possibili:
 
-- con delle chiamate ai tool, nel campo `tool_calls`: l'agente vuole agire
-- con solo testo: è la risposta finale
+- Con delle chiamate ai tool, nel campo `tool_calls`: l'agente vuole agire
+- Con solo testo: è la risposta finale
 
 Il messaggio di sistema viene aggiunto a ogni chiamata e non finisce mai nello stato: nello stato restano solo la domanda, le risposte del modello e i risultati dei tool.
 
@@ -258,7 +261,11 @@ Dopo `reasoning`, un arco condizionale decide se continuare il ciclo o fermarsi:
 ```ts
 function shouldContinue(state: State): "tools" | typeof END {
   const lastMessage = state.messages.at(-1);
-  if (lastMessage !== undefined && AIMessage.isInstance(lastMessage) && (lastMessage.tool_calls?.length ?? 0) > 0) {
+  if (
+    lastMessage !== undefined &&
+    AIMessage.isInstance(lastMessage) &&
+    (lastMessage.tool_calls?.length ?? 0) > 0
+  ) {
     return "tools";
   }
   return END;
@@ -294,7 +301,9 @@ L'arco da `tools` a `reasoning` chiude il ciclo: dopo ogni azione, il modello os
 Per ogni domanda l'esempio stampa i tool usati, in ordine, e la risposta finale.
 
 ```ts
-const result = await reactAgent.invoke({ messages: [new HumanMessage(question)] });
+const result = await reactAgent.invoke({
+  messages: [new HumanMessage(question)],
+});
 ```
 
 Il modello decide da solo quanti passi fare e in che ordine, quindi l'output può cambiare da un'esecuzione all'altra.
@@ -322,14 +331,14 @@ Ecco come potrebbe andare la seconda domanda.
 
 L'esempio mostra:
 
-1. **un ragionamento sequenziale**: un passo alla volta
-2. **la scelta dei tool**: tool diversi per bisogni diversi
-3. **l'integrazione delle informazioni**: il risultato di un passo serve al passo successivo
-4. **un processo trasparente**: ogni decisione si vede
+1. **Un ragionamento sequenziale**: un passo alla volta
+2. **La scelta dei tool**: tool diversi per bisogni diversi
+3. **L'integrazione delle informazioni**: il risultato di un passo serve al passo successivo
+4. **Un processo trasparente**: ogni decisione si vede
 
 ## Leggere la traccia di esecuzione
 
-Lo stato finale contiene tutta la conversazione, quindi dopo `invoke()` puoi ricostruire ogni passo. [03-execution-trace.ts](./esempi/03-execution-trace.ts) chiede all'agente _"Calculate 15 * 23, then add 100 to the result"_ e stampa ogni messaggio con `printMessage`, definita in [trace.ts](./esempi/trace.ts):
+Lo stato finale contiene tutta la conversazione, quindi dopo `invoke()` si può ricostruire ogni passo. [03-execution-trace.ts](./esempi/03-execution-trace.ts) chiede all'agente _"Calculate 15 * 23, then add 100 to the result"_ e stampa ogni messaggio con `printMessage`, definita in [trace.ts](./esempi/trace.ts):
 
 ```ts
 for (const [index, message] of result.messages.entries()) {
@@ -340,13 +349,13 @@ for (const [index, message] of result.messages.entries()) {
 
 `printMessage` riconosce il tipo di messaggio e lo stampa come passo della traccia: `Status` e `Action` per un `AIMessage` con chiamate ai tool, `Observation` per un `ToolMessage`, `Final answer` per l'ultimo `AIMessage`.
 
-Per leggere il testo di un messaggio usa `message.text`, non `message.content`. Con Claude, un `AIMessage` che chiama un tool non ha come contenuto una stringa ma una lista di blocchi, uno di testo e uno per ogni chiamata; `text` restituisce solo il testo.
+Per leggere il testo di un messaggio si usa `message.text`, non `message.content`. Con Claude, un `AIMessage` che chiama un tool non ha come contenuto una stringa ma una lista di blocchi, uno di testo e uno per ogni chiamata; `text` restituisce solo il testo.
 
-Se il modello sbaglia un'espressione, nella traccia vedi anche la correzione: un'osservazione che inizia con `Error:`, seguita da una nuova azione con l'espressione corretta.
+Se il modello sbaglia un'espressione, nella traccia compare anche la correzione: un'osservazione che inizia con `Error:`, seguita da una nuova azione con l'espressione corretta.
 
 ## Seguire il ciclo in streaming
 
-`invoke()` restituisce lo stato solo alla fine. Per vedere i passi mentre succedono, usa `stream()`. [04-stream-react-loop.ts](./esempi/04-stream-react-loop.ts) chiede quante Torri Eiffel si potrebbero costruire con il PIL della Francia, e stampa ogni passo appena è pronto:
+`invoke()` restituisce lo stato solo alla fine. Per vedere i passi mentre succedono, si usa `stream()`. [04-stream-react-loop.ts](./esempi/04-stream-react-loop.ts) chiede quante Torri Eiffel si potrebbero costruire con il PIL della Francia, e stampa ogni passo appena è pronto:
 
 ```ts
 const stream = await reactAgent.stream(
@@ -368,7 +377,7 @@ Con `streamMode: "updates"`, ogni elemento dello stream è l'aggiornamento di un
 
 ### Limitare i passi
 
-Un agente potrebbe continuare a chiamare tool senza mai arrivare a una risposta. `recursionLimit` fissa il numero massimo di passi del grafo; se non lo imposti vale 25. In questo grafo ogni passo esegue un solo nodo. Con 10, l'agente può fare al massimo 4 giri `reasoning → tools` più la risposta finale.
+Un agente potrebbe continuare a chiamare tool senza mai arrivare a una risposta. `recursionLimit` fissa il numero massimo di passi del grafo; se non si imposta, vale 25. In questo grafo ogni passo esegue un solo nodo. Con 10, l'agente può fare al massimo 4 giri `reasoning → tools` più la risposta finale.
 
 Quando il limite viene superato, il grafo lancia un `GraphRecursionError`, che l'esempio intercetta:
 
@@ -386,67 +395,67 @@ Quando il limite viene superato, il grafo lancia un `GraphRecursionError`, che l
 
 I vantaggi:
 
-- **un'esecuzione osservabile**: chiamate ai tool, risultati e messaggi di stato sono tutti nella traccia
-- **un debug più facile**: vedi subito in quale passo qualcosa è andato storto
-- **un agente che si adatta**: cambia strada in base ai risultati dei tool
-- **risposte spiegabili**: puoi mostrare all'utente una breve motivazione e le fonti
+- **Un'esecuzione osservabile**: chiamate ai tool, risultati e messaggi di stato sono tutti nella traccia
+- **Un debug più facile**: si vede subito in quale passo qualcosa è andato storto
+- **Un agente che si adatta**: cambia strada in base ai risultati dei tool
+- **Risposte spiegabili**: all'utente si possono mostrare una breve motivazione e le fonti
 
 I limiti:
 
-- **più token**: ogni giro del ciclo rimanda al modello tutta la conversazione
-- **più lentezza**: ogni passo è una chiamata al modello
-- **passi superflui**: a volte il modello fa una chiamata in più del necessario
-- **prompt da curare**: servono descrizioni dei tool chiare e un criterio preciso per fermarsi
+- **Più token**: ogni giro del ciclo rimanda al modello tutta la conversazione
+- **Più lentezza**: ogni passo è una chiamata al modello
+- **Passi superflui**: a volte il modello fa una chiamata in più del necessario
+- **Prompt da curare**: servono descrizioni dei tool chiare e un criterio preciso per fermarsi
 
 Qualche buona pratica:
 
-1. **un prompt di sistema chiaro**: spiega quando usare i tool e quando fermarsi
-2. **tracce strutturate**: registra nodo, tool, argomenti, risultato e durata di ogni passo
-3. **osservazioni controllate**: valida i risultati dei tool prima di usarli
-4. **un limite ai passi**: imposta sempre `recursionLimit`
-5. **errori come osservazioni**: fai restituire ai tool un errore leggibile, invece di interrompere il grafo
-6. **visibilità per l'utente**: mostra brevi messaggi di stato o un riassunto, quando serve
+1. **Un prompt di sistema chiaro**: spiegare quando usare i tool e quando fermarsi
+2. **Tracce strutturate**: registrare nodo, tool, argomenti, risultato e durata di ogni passo
+3. **Osservazioni controllate**: validare i risultati dei tool prima di usarli
+4. **Un limite ai passi**: impostare sempre `recursionLimit`
+5. **Errori come osservazioni**: far restituire ai tool un errore leggibile, invece di interrompere il grafo
+6. **Visibilità per l'utente**: mostrare brevi messaggi di stato o un riassunto, quando serve
 
 ## Quando usare ReAct
 
 Va bene per:
 
-- compiti di ricerca e di indagine
-- problemi che richiedono più passi
-- i casi in cui conta poter spiegare le decisioni
-- decisioni complesse, che dipendono da informazioni da raccogliere
-- debug e diagnosi di problemi
+- Compiti di ricerca e di indagine
+- Problemi che richiedono più passi
+- I casi in cui conta poter spiegare le decisioni
+- Decisioni complesse, che dipendono da informazioni da raccogliere
+- Debug e diagnosi di problemi
 
 È meno adatto per:
 
-- compiti semplici, da un solo passo
-- i casi in cui la velocità è critica
-- workflow molto strutturati, dove conviene Plan-and-Execute
-- i casi in cui il ragionamento passo per passo è solo un costo in più
+- Compiti semplici, da un solo passo
+- I casi in cui la velocità è critica
+- Workflow molto strutturati, dove conviene Plan-and-Execute
+- I casi in cui il ragionamento passo per passo è solo un costo in più
 
 ## Riepilogo
 
-| Concetto | In breve | Nel codice |
-|---|---|---|
-| Ciclo ReAct | Decidere, agire, osservare, ripetere | `reasoning → tools → reasoning → … → END` |
-| Stato | La conversazione: domanda, risposte del modello, risultati dei tool | `MessagesAnnotation` |
-| Nodo di ragionamento | Chiama il modello con i tool; risponde o chiede di agire | `llm.bindTools(tools)` |
-| Nodo dei tool | Esegue le chiamate ai tool e restituisce le osservazioni | `new ToolNode(tools)` |
-| Routing | Continua se ci sono chiamate ai tool, altrimenti termina | `shouldContinue`, oppure `toolsCondition` |
-| Errori dei tool | Tornano al modello come testo, così può riprovare | `` return `Error: ...` `` |
-| Calcoli sicuri | Un parser solo matematico al posto di `eval` | `evaluate()` di mathjs |
-| Traccia | Si ricostruisce dai messaggi dello stato finale | `result.messages`, `message.text` |
-| Streaming | L'aggiornamento di ogni nodo appena è pronto | `stream(input, { streamMode: "updates" })` |
-| Limite ai passi | Ferma un agente che non finisce mai | `recursionLimit`, `GraphRecursionError` |
+| Concetto             | In breve                                                            | Nel codice                                 |
+| -------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| Ciclo ReAct          | Decidere, agire, osservare, ripetere                                | `reasoning → tools → reasoning → … → END`  |
+| Stato                | La conversazione: domanda, risposte del modello, risultati dei tool | `MessagesAnnotation`                       |
+| Nodo di ragionamento | Chiama il modello con i tool; risponde o chiede di agire            | `llm.bindTools(tools)`                     |
+| Nodo dei tool        | Esegue le chiamate ai tool e restituisce le osservazioni            | `new ToolNode(tools)`                      |
+| Routing              | Continua se ci sono chiamate ai tool, altrimenti termina            | `shouldContinue`, oppure `toolsCondition`  |
+| Errori dei tool      | Tornano al modello come testo, così può riprovare                   | `` return `Error: ...` ``                  |
+| Calcoli sicuri       | Un parser solo matematico al posto di `eval`                        | `evaluate()` di mathjs                     |
+| Traccia              | Si ricostruisce dai messaggi dello stato finale                     | `result.messages`, `message.text`          |
+| Streaming            | L'aggiornamento di ogni nodo appena è pronto                        | `stream(input, { streamMode: "updates" })` |
+| Limite ai passi      | Ferma un agente che non finisce mai                                 | `recursionLimit`, `GraphRecursionError`    |
 
 ## Prossimi passi
 
 ReAct decide un passo alla volta. Nei prossimi capitoli vedremo altri due modi di organizzare un agente:
 
-- **capitolo 13**: Plan-and-Execute, che prepara prima un piano completo e poi lo esegue
-- **capitolo 14**: Reflection (autocritica), in cui l'agente rilegge e migliora le proprie risposte
+- **Capitolo 13**: Plan-and-Execute, che prepara prima un piano completo e poi lo esegue
+- **Capitolo 14**: Reflection (autocritica), in cui l'agente rilegge e migliora le proprie risposte
 
 ---
 
 **Capitolo precedente**: [Capitolo 11 - Pattern agentici](../11-pattern-agentici/)
-**Capitolo successivo**: [Capitolo 13 - Agente piano ed esecuzione](../13-agente-piano-ed-esecuzione/): impara a pianificare un compito prima di eseguirlo.
+**Capitolo successivo**: [Capitolo 13 - Agente piano ed esecuzione](../13-agente-piano-ed-esecuzione/): pianificare un compito prima di eseguirlo.

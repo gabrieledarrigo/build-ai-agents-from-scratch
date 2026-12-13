@@ -12,7 +12,12 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 import { AIMessage, SystemMessage } from "@langchain/core/messages";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { tools } from "./tools.ts";
 
@@ -32,7 +37,9 @@ type Update = typeof MessagesAnnotation.Update;
 // Reasoning node: the model decides the next step
 // ---------------------------------------------------------------------------
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // bindTools sends the tools' names, descriptions and schemas with every call.
 const llmWithTools = llm.bindTools(tools);
@@ -56,7 +63,10 @@ Don't make unnecessary tool calls.`;
  * added on every call and never saved in the state.
  */
 async function reasoning(state: State): Promise<Update> {
-  const response = await llmWithTools.invoke([new SystemMessage(SYSTEM_PROMPT), ...state.messages]);
+  const response = await llmWithTools.invoke([
+    new SystemMessage(SYSTEM_PROMPT),
+    ...state.messages,
+  ]);
   return { messages: [response] };
 }
 
@@ -75,7 +85,11 @@ const toolNode = new ToolNode(tools);
 
 function shouldContinue(state: State): "tools" | typeof END {
   const lastMessage = state.messages.at(-1);
-  if (lastMessage !== undefined && AIMessage.isInstance(lastMessage) && (lastMessage.tool_calls?.length ?? 0) > 0) {
+  if (
+    lastMessage !== undefined &&
+    AIMessage.isInstance(lastMessage) &&
+    (lastMessage.tool_calls?.length ?? 0) > 0
+  ) {
     return "tools";
   }
   return END;

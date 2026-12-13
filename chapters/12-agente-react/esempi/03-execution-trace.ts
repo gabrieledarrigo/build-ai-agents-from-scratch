@@ -14,7 +14,9 @@ import { printMessage } from "./trace.ts";
 
 const question = "Calculate 15 * 23, then add 100 to the result";
 
-const result = await reactAgent.invoke({ messages: [new HumanMessage(question)] });
+const result = await reactAgent.invoke({
+  messages: [new HumanMessage(question)],
+});
 
 console.log("Execution trace:\n");
 for (const [index, message] of result.messages.entries()) {

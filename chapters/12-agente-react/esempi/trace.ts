@@ -8,7 +8,11 @@
  *
  * This module only exports the helper; it runs nothing when imported.
  */
-import { AIMessage, type BaseMessage, ToolMessage } from "@langchain/core/messages";
+import {
+  AIMessage,
+  type BaseMessage,
+  ToolMessage,
+} from "@langchain/core/messages";
 
 export function printMessage(message: BaseMessage): void {
   // .text joins the text parts of the content. With Claude, an AIMessage that

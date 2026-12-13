@@ -24,13 +24,17 @@ for (const [index, question] of questions.entries()) {
   console.log(`Example ${index + 1}: ${question}`);
   console.log("=".repeat(60));
 
-  const result = await reactAgent.invoke({ messages: [new HumanMessage(question)] });
+  const result = await reactAgent.invoke({
+    messages: [new HumanMessage(question)],
+  });
 
   // Collect the tool calls of every AIMessage, in order.
   const toolCalls = result.messages.flatMap((message) =>
     AIMessage.isInstance(message) ? (message.tool_calls ?? []) : [],
   );
 
-  console.log(`Tools used: ${toolCalls.map((call) => call.name).join(" → ") || "none"}`);
+  console.log(
+    `Tools used: ${toolCalls.map((call) => call.name).join(" → ") || "none"}`,
+  );
   console.log(`\nFinal answer:\n${result.messages.at(-1)?.text}\n`);
 }
