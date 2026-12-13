@@ -11,9 +11,16 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 import { type BaseMessage, HumanMessage } from "@langchain/core/messages";
-import { conversationalTemplate, emailTemplate, roleTemplate, sentimentTemplate } from "./prompts.ts";
+import {
+  conversationalTemplate,
+  emailTemplate,
+  roleTemplate,
+  sentimentTemplate,
+} from "./prompts.ts";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 function printSection(title: string): void {
   console.log("\n" + "=".repeat(60));
@@ -49,8 +56,10 @@ const roleChain = roleTemplate.pipe(llm);
 
 const codeReview = await roleChain.invoke({
   role: "senior code reviewer",
-  instructions: "Provide constructive feedback on code quality, best practices, and potential improvements.",
-  user_input: "Review this TypeScript function: const calc = (a: any, b: any) => a + b;",
+  instructions:
+    "Provide constructive feedback on code quality, best practices, and potential improvements.",
+  user_input:
+    "Review this TypeScript function: const calc = (a: any, b: any) => a + b;",
 });
 
 printSection("Code review");
@@ -58,7 +67,8 @@ console.log(codeReview.text);
 
 const writingFeedback = await roleChain.invoke({
   role: "writing tutor",
-  instructions: "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
+  instructions:
+    "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
   user_input: "Make this better: The thing was very good and I liked it a lot.",
 });
 
@@ -76,13 +86,15 @@ const emails = [
     tone: "formal",
     subject: "project delay",
     recipient: "the client",
-    key_points: "- Delay of 2 weeks\n- Due to unforeseen technical issues\n- New timeline commitment",
+    key_points:
+      "- Delay of 2 weeks\n- Due to unforeseen technical issues\n- New timeline commitment",
   },
   {
     tone: "friendly",
     subject: "meeting confirmation",
     recipient: "team members",
-    key_points: "- Meeting on Friday at 2 PM\n- Zoom link will be shared\n- Please prepare updates",
+    key_points:
+      "- Meeting on Friday at 2 PM\n- Zoom link will be shared\n- Please prepare updates",
   },
 ];
 
@@ -101,8 +113,14 @@ const chatHistory: BaseMessage[] = [];
 
 printSection("Conversation with history");
 
-for (const input of ["What's the capital of France?", "What's the population of that city?"]) {
-  const response = await conversationChain.invoke({ chat_history: chatHistory, input });
+for (const input of [
+  "What's the capital of France?",
+  "What's the population of that city?",
+]) {
+  const response = await conversationChain.invoke({
+    chat_history: chatHistory,
+    input,
+  });
   console.log(`Human: ${input}`);
   console.log(`AI: ${response.text}\n`);
 

@@ -11,7 +11,11 @@
  * This module only defines the templates: it calls no model and needs
  * no API key.
  */
-import { ChatPromptTemplate, MessagesPlaceholder, PromptTemplate } from "@langchain/core/prompts";
+import {
+  ChatPromptTemplate,
+  MessagesPlaceholder,
+  PromptTemplate,
+} from "@langchain/core/prompts";
 
 /**
  * A plain text template. Variables go between single braces.
@@ -39,7 +43,10 @@ export const roleTemplate = ChatPromptTemplate.fromMessages([
 
 /** A chat template with several variables in the same message. */
 export const emailTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a professional email writer. Write clear, concise, and polite emails."],
+  [
+    "system",
+    "You are a professional email writer. Write clear, concise, and polite emails.",
+  ],
   [
     "human",
     `Write a {tone} email about {subject} to {recipient}.
@@ -56,7 +63,10 @@ Key points to include:
  * passed in the `chat_history` variable: zero, one or many.
  */
 export const conversationalTemplate = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful AI assistant. Maintain context from previous messages."],
+  [
+    "system",
+    "You are a helpful AI assistant. Maintain context from previous messages.",
+  ],
   new MessagesPlaceholder("chat_history"),
   ["human", "{input}"],
 ]);
@@ -81,7 +91,10 @@ Rules:
 - Do not include your intermediate notes or any other text.`,
   ],
   // Few-shot example: shows the expected format with a solved problem.
-  ["human", "A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?"],
+  [
+    "human",
+    "A bakery made 24 cookies. They sold 8 cookies and baked 10 more. How many do they have?",
+  ],
   ["ai", "Answer: 26 cookies\n24 - 8 = 16\n16 + 10 = 26"],
   new MessagesPlaceholder("chat_history"),
   ["human", "{question}"],

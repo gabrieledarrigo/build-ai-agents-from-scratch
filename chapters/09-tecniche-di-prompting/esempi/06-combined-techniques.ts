@@ -17,7 +17,9 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { type BaseMessage, HumanMessage } from "@langchain/core/messages";
 import { mathTutorTemplate } from "./prompts.ts";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 const tutor = mathTutorTemplate.pipe(llm);
 const chatHistory: BaseMessage[] = [];

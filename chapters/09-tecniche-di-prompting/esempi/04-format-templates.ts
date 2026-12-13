@@ -12,7 +12,11 @@
  * Run with:
  *   npx tsx chapters/09-tecniche-di-prompting/esempi/04-format-templates.ts
  */
-import { AIMessage, type BaseMessage, HumanMessage } from "@langchain/core/messages";
+import {
+  AIMessage,
+  type BaseMessage,
+  HumanMessage,
+} from "@langchain/core/messages";
 import {
   conversationalTemplate,
   emailTemplate,
@@ -40,7 +44,9 @@ function printMessages(messages: BaseMessage[]): void {
 printSection("PromptTemplate");
 console.log("Input variables:", sentimentTemplate.inputVariables);
 
-const sentimentPrompt = await sentimentTemplate.format({ text: "This product is amazing! I love it!" });
+const sentimentPrompt = await sentimentTemplate.format({
+  text: "This product is amazing! I love it!",
+});
 console.log(sentimentPrompt);
 
 // ---------------------------------------------------------------------------
@@ -53,8 +59,10 @@ console.log("Input variables:", roleTemplate.inputVariables);
 printMessages(
   await roleTemplate.formatMessages({
     role: "senior code reviewer",
-    instructions: "Provide constructive feedback on code quality, best practices, and potential improvements.",
-    user_input: "Review this TypeScript function: const calc = (a: any, b: any) => a + b;",
+    instructions:
+      "Provide constructive feedback on code quality, best practices, and potential improvements.",
+    user_input:
+      "Review this TypeScript function: const calc = (a: any, b: any) => a + b;",
   }),
 );
 
@@ -62,8 +70,10 @@ printSection("ChatPromptTemplate: writing tutor");
 printMessages(
   await roleTemplate.formatMessages({
     role: "writing tutor",
-    instructions: "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
-    user_input: "Make this better: The thing was very good and I liked it a lot.",
+    instructions:
+      "Help improve writing by suggesting better word choices, sentence structure, and clarity.",
+    user_input:
+      "Make this better: The thing was very good and I liked it a lot.",
   }),
 );
 
@@ -77,7 +87,8 @@ printMessages(
     tone: "formal",
     subject: "project delay",
     recipient: "the client",
-    key_points: "- Delay of 2 weeks\n- Due to unforeseen technical issues\n- New timeline commitment",
+    key_points:
+      "- Delay of 2 weeks\n- Due to unforeseen technical issues\n- New timeline commitment",
   }),
 );
 
@@ -113,7 +124,8 @@ printSection("Combined template (system + few-shot + history)");
 printMessages(
   await mathTutorTemplate.formatMessages({
     chat_history: [],
-    question: "A school has 120 students. 30 move away and 15 new students join. How many students are there now?",
+    question:
+      "A school has 120 students. 30 move away and 15 new students join. How many students are there now?",
   }),
 );
 
@@ -125,7 +137,10 @@ printSection("Missing variable");
 try {
   // `fromMessages` does not infer the variable names, so TypeScript
   // accepts this call: the check happens when the template is formatted.
-  await roleTemplate.formatMessages({ role: "writing tutor", instructions: "Be concise." });
+  await roleTemplate.formatMessages({
+    role: "writing tutor",
+    instructions: "Be concise.",
+  });
 } catch (error) {
   // The error message ends with a troubleshooting URL: keep the first line.
   const message = error instanceof Error ? error.message : String(error);
