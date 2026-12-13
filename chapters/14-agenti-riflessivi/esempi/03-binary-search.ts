@@ -40,7 +40,9 @@ if (first && last) {
   console.log(`Total iterations: ${reflections.length}`);
   console.log(`Initial score:    ${initialScore.toFixed(1)}/10`);
   console.log(`Final score:      ${finalScore.toFixed(1)}/10`);
-  console.log(`Improvement:      ${(finalScore - initialScore).toFixed(1)} points`);
+  console.log(
+    `Improvement:      ${(finalScore - initialScore).toFixed(1)} points`,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -67,6 +69,8 @@ reflections.forEach((reflection, index) => {
 
   if (!reflection.isProductionReady) {
     console.log("Suggested improvements:");
-    reflection.specificImprovements.forEach((improvement) => console.log(`  → ${improvement}`));
+    reflection.specificImprovements.forEach((improvement) =>
+      console.log(`  → ${improvement}`),
+    );
   }
 });
