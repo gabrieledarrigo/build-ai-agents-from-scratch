@@ -10,7 +10,12 @@
  * The other files in this folder import it and run it.
  */
 import { ChatAnthropic } from "@langchain/anthropic";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
 // ---------------------------------------------------------------------------
 // Step 1: Create the LLM
@@ -18,7 +23,9 @@ import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph
 
 // The constructor reads ANTHROPIC_API_KEY from the environment,
 // and throws "Anthropic API key not found" if it is missing.
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Step 2: The state

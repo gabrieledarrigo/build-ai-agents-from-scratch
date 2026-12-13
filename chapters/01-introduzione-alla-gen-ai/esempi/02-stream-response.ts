@@ -27,7 +27,9 @@ for await (const event of await graph.stream({
   for (const [node, update] of Object.entries(event)) {
     // The update type also allows a single message or an Overwrite value,
     // so check that we have an array of messages before reading it.
-    const lastMessage = Array.isArray(update.messages) ? update.messages.at(-1) : undefined;
+    const lastMessage = Array.isArray(update.messages)
+      ? update.messages.at(-1)
+      : undefined;
     if (BaseMessage.isInstance(lastMessage)) {
       console.log(`[${node}] Assistant: ${lastMessage.text}`);
     }
