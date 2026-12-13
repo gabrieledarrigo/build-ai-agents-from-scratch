@@ -18,6 +18,8 @@ jobs:
         run: npm ci
       - name: Type-check examples
         run: npm run typecheck
+      - name: Check formatting
+        run: npm run format:check
       - name: Run examples without an API key
         # Examples that don't call a model must run to completion.
         # Examples that call Claude must get as far as the missing-key error,
