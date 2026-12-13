@@ -8,15 +8,32 @@
  * Run with:
  *   npx tsx chapters/13-agente-piano-ed-esecuzione/esempi/01-try-tools.ts
  */
-import { calculate, createSummary, searchDatabase, webSearch } from "./tools.ts";
+import {
+  calculate,
+  createSummary,
+  searchDatabase,
+  webSearch,
+} from "./tools.ts";
 
 console.log("search_database");
-console.log("  Q1 sales     →", await searchDatabase.invoke({ query: "Q1 sales" }));
-console.log("  Q4 sales     →", await searchDatabase.invoke({ query: "Get the Q4 sales figure" }));
-console.log("  revenue      →", await searchDatabase.invoke({ query: "revenue" }));
+console.log(
+  "  Q1 sales     →",
+  await searchDatabase.invoke({ query: "Q1 sales" }),
+);
+console.log(
+  "  Q4 sales     →",
+  await searchDatabase.invoke({ query: "Get the Q4 sales figure" }),
+);
+console.log(
+  "  revenue      →",
+  await searchDatabase.invoke({ query: "revenue" }),
+);
 
 console.log("\nweb_search");
-console.log("  industry avg →", await webSearch.invoke({ query: "industry average growth" }));
+console.log(
+  "  industry avg →",
+  await webSearch.invoke({ query: "industry average growth" }),
+);
 console.log("  weather      →", await webSearch.invoke({ query: "weather" }));
 
 console.log("\ncalculate");
@@ -28,7 +45,10 @@ const expressions = [
   "$1,200,000 + 1", // not a valid expression: the error comes back as text
 ];
 for (const expression of expressions) {
-  console.log(`  ${expression.padEnd(38)} →`, await calculate.invoke({ expression }));
+  console.log(
+    `  ${expression.padEnd(38)} →`,
+    await calculate.invoke({ expression }),
+  );
 }
 
 console.log("\ncreate_summary");

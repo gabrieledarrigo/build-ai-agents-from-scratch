@@ -20,7 +20,8 @@ export const searchDatabase = tool(
       "q4 sales": "Q4 Sales: $1,800,000",
       "customer count": "Total Customers: 5,420",
       "employee count": "Total Employees: 145",
-      "product inventory": "Products in stock: 2,340 items across 45 categories",
+      "product inventory":
+        "Products in stock: 2,340 items across 45 categories",
     };
 
     const queryLower = query.toLowerCase();
@@ -67,7 +68,11 @@ export const calculate = tool(
       "Write plain numbers without thousands separators or currency symbols " +
       "(1200000, not $1,200,000) and use ^ for powers (2^10).",
     schema: z.object({
-      expression: z.string().describe("Mathematical expression to evaluate, e.g. (1800000 - 1200000) / 1200000 * 100"),
+      expression: z
+        .string()
+        .describe(
+          "Mathematical expression to evaluate, e.g. (1800000 - 1200000) / 1200000 * 100",
+        ),
     }),
   },
 );
@@ -76,10 +81,13 @@ export const calculate = tool(
 export const webSearch = tool(
   ({ query }) => {
     const results: Record<string, string> = {
-      "industry average": "Industry average revenue growth is 12% year-over-year",
-      "market trends": "Market trends show increasing demand in Q3 and Q4 due to holiday season",
+      "industry average":
+        "Industry average revenue growth is 12% year-over-year",
+      "market trends":
+        "Market trends show increasing demand in Q3 and Q4 due to holiday season",
       "competitor analysis": "Top competitors are growing at 10-15% annually",
-      "best practices": "Best practices suggest focusing on customer retention for sustainable growth",
+      "best practices":
+        "Best practices suggest focusing on customer retention for sustainable growth",
     };
 
     const queryLower = query.toLowerCase();
@@ -121,7 +129,12 @@ export const createSummary = tool(
  *
  * The plan schema uses it, so the planner can only pick a tool that exists.
  */
-export const ToolName = z.enum(["search_database", "calculate", "web_search", "create_summary"]);
+export const ToolName = z.enum([
+  "search_database",
+  "calculate",
+  "web_search",
+  "create_summary",
+]);
 export type ToolName = z.infer<typeof ToolName>;
 
 /**
