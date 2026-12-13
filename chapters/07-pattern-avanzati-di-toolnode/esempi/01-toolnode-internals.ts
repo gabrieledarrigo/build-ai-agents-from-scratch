@@ -29,17 +29,25 @@ const getWeather = tool(({ city }) => `Weather in ${city}: Sunny, 22°C`, {
 // Manual execution: what ToolNode does for you
 // ---------------------------------------------------------------------------
 
-async function manualToolExecution(state: State): Promise<{ messages: ToolMessage[] }> {
+async function manualToolExecution(
+  state: State,
+): Promise<{ messages: ToolMessage[] }> {
   // 1. Look at the last message
   const lastMessage = state.messages.at(-1);
 
   // 2. No tool calls: nothing to do
-  if (!lastMessage || !AIMessage.isInstance(lastMessage) || !lastMessage.tool_calls?.length) {
+  if (
+    !lastMessage ||
+    !AIMessage.isInstance(lastMessage) ||
+    !lastMessage.tool_calls?.length
+  ) {
     return { messages: [] };
   }
 
   // 3. Map tool names to tools
-  const toolsByName = new Map<string, StructuredToolInterface>([[getWeather.name, getWeather]]);
+  const toolsByName = new Map<string, StructuredToolInterface>([
+    [getWeather.name, getWeather],
+  ]);
 
   // 4. Execute each tool call and wrap the result in a ToolMessage
   const toolMessages: ToolMessage[] = [];
@@ -77,15 +85,27 @@ const toolNode = new ToolNode([getWeather]);
 const aiMessage = new AIMessage({
   content: "",
   tool_calls: [
-    { name: "get_weather", args: { city: "Rome" }, id: "call_1", type: "tool_call" },
-    { name: "get_weather", args: { city: "Milan" }, id: "call_2", type: "tool_call" },
+    {
+      name: "get_weather",
+      args: { city: "Rome" },
+      id: "call_1",
+      type: "tool_call",
+    },
+    {
+      name: "get_weather",
+      args: { city: "Milan" },
+      id: "call_2",
+      type: "tool_call",
+    },
   ],
 });
 
 function printToolMessages(title: string, messages: ToolMessage[]): void {
   console.log(title);
   for (const message of messages) {
-    console.log(`  [${message.tool_call_id}] ${message.name}: ${message.content}`);
+    console.log(
+      `  [${message.tool_call_id}] ${message.name}: ${message.content}`,
+    );
   }
 }
 
@@ -93,5 +113,7 @@ const manualResult = await manualToolExecution({ messages: [aiMessage] });
 printToolMessages("Manual execution:", manualResult.messages);
 
 // ToolNode returns { messages: ToolMessage[] } when it receives a state object.
-const toolNodeResult: { messages: ToolMessage[] } = await toolNode.invoke({ messages: [aiMessage] });
+const toolNodeResult: { messages: ToolMessage[] } = await toolNode.invoke({
+  messages: [aiMessage],
+});
 printToolMessages("ToolNode:", toolNodeResult.messages);

@@ -18,36 +18,61 @@ type State = typeof MessagesAnnotation.State;
 export function createSafeToolNode(tools: StructuredToolInterface[]) {
   const toolsByName = new Map(tools.map((t) => [t.name, t]));
 
-  return async function safeToolNode(state: State): Promise<{ messages: ToolMessage[] }> {
+  return async function safeToolNode(
+    state: State,
+  ): Promise<{ messages: ToolMessage[] }> {
     const lastMessage = state.messages.at(-1);
-    if (!lastMessage || !AIMessage.isInstance(lastMessage) || !lastMessage.tool_calls?.length) {
+    if (
+      !lastMessage ||
+      !AIMessage.isInstance(lastMessage) ||
+      !lastMessage.tool_calls?.length
+    ) {
       return { messages: [] };
     }
 
     const toolMessages: ToolMessage[] = [];
 
     for (const toolCall of lastMessage.tool_calls) {
-      console.log(`[safe_tool_node] Executing ${toolCall.name} with args: ${JSON.stringify(toolCall.args)}`);
+      console.log(
+        `[safe_tool_node] Executing ${toolCall.name} with args: ${JSON.stringify(toolCall.args)}`,
+      );
 
       try {
         const selectedTool = toolsByName.get(toolCall.name);
         if (!selectedTool) {
-          throw new Error(`Unknown tool "${toolCall.name}". Available tools: ${[...toolsByName.keys()].join(", ")}`);
+          throw new Error(
+            `Unknown tool "${toolCall.name}". Available tools: ${[...toolsByName.keys()].join(", ")}`,
+          );
         }
 
         const result = await selectedTool.invoke(toolCall.args);
-        const content = typeof result === "string" ? result : JSON.stringify(result);
+        const content =
+          typeof result === "string" ? result : JSON.stringify(result);
         console.log(`[safe_tool_node] ✅ Success: ${content}`);
 
-        toolMessages.push(new ToolMessage({ content, name: toolCall.name, tool_call_id: toolCall.id ?? "" }));
+        toolMessages.push(
+          new ToolMessage({
+            content,
+            name: toolCall.name,
+            tool_call_id: toolCall.id ?? "",
+          }),
+        );
       } catch (error) {
         // Turn the error into a ToolMessage: the LLM reads it and can try another approach.
-        const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+        const reason =
+          error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : String(error);
         const content = `Error executing ${toolCall.name}: ${reason}`;
         console.log(`[safe_tool_node] ❌ ${content}`);
 
         toolMessages.push(
-          new ToolMessage({ content, name: toolCall.name, tool_call_id: toolCall.id ?? "", status: "error" }),
+          new ToolMessage({
+            content,
+            name: toolCall.name,
+            tool_call_id: toolCall.id ?? "",
+            status: "error",
+          }),
         );
       }
     }

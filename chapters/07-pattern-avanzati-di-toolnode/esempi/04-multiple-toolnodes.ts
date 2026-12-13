@@ -16,7 +16,12 @@
 import { ChatAnthropic } from "@langchain/anthropic";
 import { AIMessage, HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { z } from "zod";
 
@@ -69,7 +74,9 @@ const summarizeText = tool(
 
 const extractFacts = tool(
   ({ text }) => {
-    console.log(`[extract_facts] Extracting facts from ${text.length} characters`);
+    console.log(
+      `[extract_facts] Extracting facts from ${text.length} characters`,
+    );
     return "Extracted facts: Fact 1, Fact 2, Fact 3";
   },
   {
@@ -86,7 +93,9 @@ const analysisTools = [summarizeText, extractFacts];
 // Nodes
 // ---------------------------------------------------------------------------
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 // The model sees all the tools: the split into categories only matters to the graph.
 const llmWithTools = llm.bindTools([...searchTools, ...analysisTools]);
 
@@ -101,11 +110,17 @@ async function chatbot(state: State): Promise<Update> {
 const searchToolNames = new Set<string>(searchTools.map((t) => t.name));
 const analysisToolNames = new Set<string>(analysisTools.map((t) => t.name));
 
-function routeTools(state: State): "search_tools" | "analysis_tools" | typeof END {
+function routeTools(
+  state: State,
+): "search_tools" | "analysis_tools" | typeof END {
   const lastMessage = state.messages.at(-1);
 
   // No tool calls: the model has given its final answer
-  if (!lastMessage || !AIMessage.isInstance(lastMessage) || !lastMessage.tool_calls?.length) {
+  if (
+    !lastMessage ||
+    !AIMessage.isInstance(lastMessage) ||
+    !lastMessage.tool_calls?.length
+  ) {
     return END;
   }
 
@@ -134,7 +149,11 @@ const researchGraph = new StateGraph(MessagesAnnotation)
   .addNode("search_tools", new ToolNode(searchTools))
   .addNode("analysis_tools", new ToolNode(analysisTools))
   .addEdge(START, "chatbot")
-  .addConditionalEdges("chatbot", routeTools, ["search_tools", "analysis_tools", END])
+  .addConditionalEdges("chatbot", routeTools, [
+    "search_tools",
+    "analysis_tools",
+    END,
+  ])
   .addEdge("search_tools", "chatbot")
   .addEdge("analysis_tools", "chatbot")
   .compile();
@@ -144,7 +163,11 @@ const researchGraph = new StateGraph(MessagesAnnotation)
 // ---------------------------------------------------------------------------
 
 const result = await researchGraph.invoke({
-  messages: [new HumanMessage("Search for information about quantum computing, then summarize what you find.")],
+  messages: [
+    new HumanMessage(
+      "Search for information about quantum computing, then summarize what you find.",
+    ),
+  ],
 });
 
 console.log("\nFinal response:");
