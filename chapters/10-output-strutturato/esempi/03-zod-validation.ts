@@ -79,12 +79,22 @@ const Contact = z.object({
   name: z.string().describe("Full name"),
   email: z.string().describe("Email address"),
   phone: z.string().optional().describe("Phone number, if mentioned"),
-  preferredContact: z.enum(["email", "phone"]).default("email").describe("How to reach this person"),
+  preferredContact: z
+    .enum(["email", "phone"])
+    .default("email")
+    .describe("How to reach this person"),
 });
 
 console.log("=== Optional fields and defaults ===");
 console.log(Contact.parse({ name: "Mike Smith", email: "mike@email.com" }));
-console.log(Contact.parse({ name: "Sarah Johnson", email: "sarah@email.com", phone: "555-1234", preferredContact: "phone" }));
+console.log(
+  Contact.parse({
+    name: "Sarah Johnson",
+    email: "sarah@email.com",
+    phone: "555-1234",
+    preferredContact: "phone",
+  }),
+);
 console.log();
 
 // ---------------------------------------------------------------------------

@@ -15,7 +15,9 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Schemas
@@ -34,9 +36,13 @@ type SalesData = z.infer<typeof SalesData>;
 
 const SalesAnalysis = z
   .object({
-    performance: z.enum(["excellent", "good", "average", "poor"]).describe("Overall performance rating"),
+    performance: z
+      .enum(["excellent", "good", "average", "poor"])
+      .describe("Overall performance rating"),
     keyInsights: z.array(z.string()).describe("3-5 key insights"),
-    recommendations: z.array(z.string()).describe("3-5 actionable recommendations"),
+    recommendations: z
+      .array(z.string())
+      .describe("3-5 actionable recommendations"),
   })
   .describe("Analysis of sales performance.");
 
@@ -61,10 +67,17 @@ type Update = typeof AnalysisState.Update;
 // Nodes
 // ---------------------------------------------------------------------------
 
-const dataExtractor = llm.withStructuredOutput(SalesData, { method: "jsonSchema" });
-const analyzer = llm.withStructuredOutput(SalesAnalysis, { method: "jsonSchema" });
+const dataExtractor = llm.withStructuredOutput(SalesData, {
+  method: "jsonSchema",
+});
+const analyzer = llm.withStructuredOutput(SalesAnalysis, {
+  method: "jsonSchema",
+});
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
 
 /** Turn the text report into structured sales data. */
 async function extractSalesData(state: State): Promise<Update> {
@@ -78,7 +91,9 @@ async function extractSalesData(state: State): Promise<Update> {
   // revenue and unitsSold are numbers, so the division just works.
   const avgPricePerUnit = salesData.revenue / salesData.unitsSold;
 
-  console.log(`[extract] ${salesData.product}: ${usd.format(salesData.revenue)}`);
+  console.log(
+    `[extract] ${salesData.product}: ${usd.format(salesData.revenue)}`,
+  );
   return { salesData, avgPricePerUnit };
 }
 
@@ -134,6 +149,8 @@ console.log("\nSales data:", result.salesData);
 console.log(`Avg price per unit: ${usd.format(result.avgPricePerUnit)}`);
 console.log(`Performance: ${result.analysis.performance}`);
 console.log("\nKey insights:");
-for (const insight of result.analysis.keyInsights) console.log(`  - ${insight}`);
+for (const insight of result.analysis.keyInsights)
+  console.log(`  - ${insight}`);
 console.log("\nRecommendations:");
-for (const recommendation of result.analysis.recommendations) console.log(`  - ${recommendation}`);
+for (const recommendation of result.analysis.recommendations)
+  console.log(`  - ${recommendation}`);

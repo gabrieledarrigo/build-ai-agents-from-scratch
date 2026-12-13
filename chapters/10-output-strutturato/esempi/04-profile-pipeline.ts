@@ -14,7 +14,9 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Step 1: Define the schemas and their types
@@ -33,9 +35,15 @@ type UserProfile = z.infer<typeof UserProfile>;
 
 const ProfileEnrichment = z
   .object({
-    profileComplete: z.boolean().describe("Whether the profile has all required fields"),
-    missingFields: z.array(z.string()).describe("List of missing fields, if any"),
-    recommendedGroups: z.array(z.string()).describe("Recommended groups based on interests"),
+    profileComplete: z
+      .boolean()
+      .describe("Whether the profile has all required fields"),
+    missingFields: z
+      .array(z.string())
+      .describe("List of missing fields, if any"),
+    recommendedGroups: z
+      .array(z.string())
+      .describe("Recommended groups based on interests"),
   })
   .describe("Enriched profile with recommendations.");
 
@@ -60,8 +68,12 @@ type Update = typeof ProfileState.Update;
 // ---------------------------------------------------------------------------
 
 // Create the structured models once and reuse them in the nodes.
-const profileExtractor = llm.withStructuredOutput(UserProfile, { method: "jsonSchema" });
-const profileEnricher = llm.withStructuredOutput(ProfileEnrichment, { method: "jsonSchema" });
+const profileExtractor = llm.withStructuredOutput(UserProfile, {
+  method: "jsonSchema",
+});
+const profileEnricher = llm.withStructuredOutput(ProfileEnrichment, {
+  method: "jsonSchema",
+});
 
 /** Extract a user profile from raw text. */
 async function extractProfile(state: State): Promise<Update> {

@@ -12,9 +12,12 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage } from "@langchain/core/messages";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
-const text = "Hi, I'm John Doe. You can reach me at john@example.com. I'm 28 years old.";
+const text =
+  "Hi, I'm John Doe. You can reach me at john@example.com. I'm 28 years old.";
 
 // ---------------------------------------------------------------------------
 // 1. Without structured output: the answer is just a string
@@ -53,7 +56,9 @@ const UserInfo = z
 type UserInfo = z.infer<typeof UserInfo>;
 
 // "jsonSchema" uses Anthropic's native structured output (see the README).
-const structuredLlm = llm.withStructuredOutput(UserInfo, { method: "jsonSchema" });
+const structuredLlm = llm.withStructuredOutput(UserInfo, {
+  method: "jsonSchema",
+});
 
 const user: UserInfo = await structuredLlm.invoke([new HumanMessage(text)]);
 
