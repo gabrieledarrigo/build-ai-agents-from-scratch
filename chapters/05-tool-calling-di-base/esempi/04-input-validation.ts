@@ -16,8 +16,16 @@ const bookingSchema = z.object({
   city: z.string().describe("City where the hotel is located"),
   checkIn: z.iso.date().describe("Check-in date, in YYYY-MM-DD format"),
   checkOut: z.iso.date().describe("Check-out date, in YYYY-MM-DD format"),
-  numGuests: z.number().int().min(1).max(10).describe("Number of guests, from 1 to 10"),
-  roomType: z.enum(["standard", "deluxe", "suite"]).default("standard").describe("Type of room"),
+  numGuests: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .describe("Number of guests, from 1 to 10"),
+  roomType: z
+    .enum(["standard", "deluxe", "suite"])
+    .default("standard")
+    .describe("Type of room"),
 });
 
 const bookHotel = tool(
@@ -31,7 +39,8 @@ const bookHotel = tool(
   },
   {
     name: "book_hotel",
-    description: "Book a hotel room in a city for the given dates and number of guests.",
+    description:
+      "Book a hotel room in a city for the given dates and number of guests.",
     schema: bookingSchema,
   },
 );

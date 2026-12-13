@@ -9,7 +9,12 @@
  *   npx tsx chapters/05-tool-calling-di-base/esempi/01-create-tools.ts
  */
 import { toJsonSchema } from "@langchain/core/utils/json_schema";
-import { addNumbers, getWeather, multiplyNumbers, tripCostCalculator } from "./tools.ts";
+import {
+  addNumbers,
+  getWeather,
+  multiplyNumbers,
+  tripCostCalculator,
+} from "./tools.ts";
 
 // ---------------------------------------------------------------------------
 // What the model sees

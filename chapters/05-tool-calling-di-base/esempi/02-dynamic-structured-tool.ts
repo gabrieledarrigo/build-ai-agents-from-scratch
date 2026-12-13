@@ -38,4 +38,7 @@ const tripCostCalculatorFromClass = new DynamicStructuredTool({
 const input = { flightCost: 450, hotelCostPerNight: 120, numNights: 3 };
 
 console.log("\nWith tool():", await tripCostCalculator.invoke(input));
-console.log("With new DynamicStructuredTool():", await tripCostCalculatorFromClass.invoke(input));
+console.log(
+  "With new DynamicStructuredTool():",
+  await tripCostCalculatorFromClass.invoke(input),
+);

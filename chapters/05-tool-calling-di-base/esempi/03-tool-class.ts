@@ -14,7 +14,12 @@ import { z } from "zod";
 
 const searchSchema = z.object({
   query: z.string().describe("The search query"),
-  maxResults: z.number().int().min(1).default(5).describe("Maximum number of results to return"),
+  maxResults: z
+    .number()
+    .int()
+    .min(1)
+    .default(5)
+    .describe("Maximum number of results to return"),
 });
 
 class WebSearchTool extends StructuredTool {
@@ -30,7 +35,10 @@ class WebSearchTool extends StructuredTool {
    * Run the search. invoke() validates the input against the schema
    * and then calls this method with the parsed values (defaults included).
    */
-  protected async _call({ query, maxResults }: z.infer<typeof searchSchema>): Promise<string> {
+  protected async _call({
+    query,
+    maxResults,
+  }: z.infer<typeof searchSchema>): Promise<string> {
     this.searchCount += 1;
 
     // In a real implementation, this would call a search API.
@@ -46,7 +54,12 @@ class WebSearchTool extends StructuredTool {
 
 const searchTool = new WebSearchTool();
 
-console.log(await searchTool.invoke({ query: "best restaurants in Paris", maxResults: 2 }));
+console.log(
+  await searchTool.invoke({
+    query: "best restaurants in Paris",
+    maxResults: 2,
+  }),
+);
 console.log();
 // maxResults is omitted: the schema fills in the default value, 5.
 console.log(await searchTool.invoke({ query: "weather in Tokyo" }));
