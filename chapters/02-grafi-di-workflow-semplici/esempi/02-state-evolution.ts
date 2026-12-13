@@ -14,7 +14,9 @@ import {
 
 // The cast is only needed because we start with a partial state:
 // when the graph runs, it fills in the missing fields for us.
-let state = { articleText: "Technology is advancing rapidly." } as ArticleStateType;
+let state = {
+  articleText: "Technology is advancing rapidly.",
+} as ArticleStateType;
 
 console.log("Initial state:");
 console.log(JSON.stringify(state, null, 2), "\n");
