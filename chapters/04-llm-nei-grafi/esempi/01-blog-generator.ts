@@ -20,7 +20,9 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 // Create the model once and reuse it in every node.
 // The constructor reads ANTHROPIC_API_KEY from the environment,
 // and throws "Anthropic API key not found" if it is missing.
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Step 2: Define the state
@@ -55,7 +57,9 @@ type Update = typeof BlogState.Update;
  * 5. return the state update
  */
 async function generateTitle(state: State): Promise<Update> {
-  console.log(`[generate_title] Calling LLM to generate a title for: ${state.topic}`);
+  console.log(
+    `[generate_title] Calling LLM to generate a title for: ${state.topic}`,
+  );
 
   const messages = [
     new SystemMessage(
@@ -82,7 +86,9 @@ async function generateContent(state: State): Promise<Update> {
   console.log("[generate_content] Calling LLM to generate the content");
 
   const messages = [
-    new SystemMessage("You are a professional blog writer. Write engaging, informative content."),
+    new SystemMessage(
+      "You are a professional blog writer. Write engaging, informative content.",
+    ),
     new HumanMessage(
       `Write a short blog post (2-3 paragraphs) with this title: "${state.title}". ` +
         `Topic: ${state.topic}`,
@@ -92,7 +98,9 @@ async function generateContent(state: State): Promise<Update> {
   const response = await llm.invoke(messages);
   const content = response.text;
 
-  console.log(`[generate_content] Generated ${content.length} characters of content`);
+  console.log(
+    `[generate_content] Generated ${content.length} characters of content`,
+  );
 
   return { content };
 }
@@ -106,7 +114,9 @@ async function reviewContent(state: State): Promise<Update> {
   console.log("[review_content] Calling LLM to review the content");
 
   const messages = [
-    new SystemMessage("You are an editor. Review blog posts and provide constructive feedback."),
+    new SystemMessage(
+      "You are an editor. Review blog posts and provide constructive feedback.",
+    ),
     new HumanMessage(
       "Review this blog post and provide brief feedback.\n\n" +
         `Title: ${state.title}\n\n` +
@@ -141,7 +151,9 @@ const graph = new StateGraph(BlogState)
 // Step 5: Run the workflow
 // ---------------------------------------------------------------------------
 
-const result = await graph.invoke({ topic: "The Future of Artificial Intelligence" });
+const result = await graph.invoke({
+  topic: "The Future of Artificial Intelligence",
+});
 
 console.log(`\n${"=".repeat(60)}`);
 console.log("RESULTS");
