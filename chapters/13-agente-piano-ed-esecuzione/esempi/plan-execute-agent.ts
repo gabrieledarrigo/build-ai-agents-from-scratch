@@ -17,7 +17,9 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
 import { ToolName, toolsByName } from "./tools.ts";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Step 1: The plan schema
@@ -27,7 +29,9 @@ const Step = z
   .object({
     stepNumber: z.number().describe("Step number in sequence (1, 2, 3...)"),
     description: z.string().describe("What to do in this step"),
-    toolNeeded: ToolName.nullable().describe("Tool to use for this step, or null if no tool is needed"),
+    toolNeeded: ToolName.nullable().describe(
+      "Tool to use for this step, or null if no tool is needed",
+    ),
   })
   .describe("A single step in the execution plan");
 
@@ -67,7 +71,9 @@ type Update = typeof PlanExecuteState.Update;
 // method "jsonSchema" uses Anthropic's native structured output. The default
 // method relies on forced tool calling, which models with thinking always on
 // don't support.
-const plannerLlm = llm.withStructuredOutput(ExecutionPlan, { method: "jsonSchema" });
+const plannerLlm = llm.withStructuredOutput(ExecutionPlan, {
+  method: "jsonSchema",
+});
 
 const toolList = Object.values(toolsByName)
   .map((t) => `- ${t.name}: ${t.description}`)
@@ -112,7 +118,9 @@ function formatResults(plan: ExecutionPlan, stepResults: string[]): string {
     return "None yet";
   }
   return stepResults
-    .map((result, i) => `Step ${i + 1} - ${plan.steps[i]?.description}: ${result}`)
+    .map(
+      (result, i) => `Step ${i + 1} - ${plan.steps[i]?.description}: ${result}`,
+    )
     .join("\n");
 }
 
@@ -123,7 +131,9 @@ async function executor(state: State): Promise<Update> {
     throw new Error(`The plan has no step at index ${currentStep}`);
   }
 
-  console.log(`\n[executor] Step ${currentStep + 1}/${plan.steps.length}: ${step.description}`);
+  console.log(
+    `\n[executor] Step ${currentStep + 1}/${plan.steps.length}: ${step.description}`,
+  );
 
   let result: string;
 
@@ -133,7 +143,9 @@ async function executor(state: State): Promise<Update> {
     const selectedTool: StructuredToolInterface = toolsByName[step.toolNeeded];
 
     // Ask the LLM for the tool's arguments, shaped by the tool's own schema.
-    const argsLlm = llm.withStructuredOutput(selectedTool.schema, { method: "jsonSchema" });
+    const argsLlm = llm.withStructuredOutput(selectedTool.schema, {
+      method: "jsonSchema",
+    });
     const args: Record<string, unknown> = await argsLlm.invoke([
       new HumanMessage(
         `Task: ${plan.task}
@@ -145,7 +157,9 @@ ${formatResults(plan, stepResults)}
 Provide the arguments for the ${selectedTool.name} tool.`,
       ),
     ]);
-    console.log(`[executor] Calling ${selectedTool.name} with ${JSON.stringify(args)}`);
+    console.log(
+      `[executor] Calling ${selectedTool.name} with ${JSON.stringify(args)}`,
+    );
 
     const output: unknown = await selectedTool.invoke(args);
     result = String(output);
