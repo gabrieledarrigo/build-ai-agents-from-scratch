@@ -12,7 +12,9 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage } from "@langchain/core/messages";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // 1. Basic types
@@ -54,13 +56,20 @@ const Contact = z
   })
   .describe("Contact information.");
 
-const contactExtractor = llm.withStructuredOutput(Contact, { method: "jsonSchema" });
+const contactExtractor = llm.withStructuredOutput(Contact, {
+  method: "jsonSchema",
+});
 
 console.log("=== Optional fields ===");
-for (const text of ["Sarah Johnson, email: sarah@email.com, phone: 555-1234", "Mike Smith, email: mike@email.com"]) {
+for (const text of [
+  "Sarah Johnson, email: sarah@email.com, phone: 555-1234",
+  "Mike Smith, email: mike@email.com",
+]) {
   const contact = await contactExtractor.invoke([new HumanMessage(text)]);
   // contact.phone has type string | undefined: TypeScript makes you handle both cases.
-  console.log(`${contact.name} <${contact.email}>, phone: ${contact.phone ?? "not provided"}`);
+  console.log(
+    `${contact.name} <${contact.email}>, phone: ${contact.phone ?? "not provided"}`,
+  );
 }
 console.log();
 
@@ -70,13 +79,19 @@ console.log();
 
 const TicketClassification = z
   .object({
-    category: z.enum(["technical", "billing", "general"]).describe("The category of the support ticket"),
-    priority: z.enum(["low", "medium", "high", "urgent"]).describe("Priority level of the ticket"),
+    category: z
+      .enum(["technical", "billing", "general"])
+      .describe("The category of the support ticket"),
+    priority: z
+      .enum(["low", "medium", "high", "urgent"])
+      .describe("Priority level of the ticket"),
     summary: z.string().describe("Brief summary of the issue"),
   })
   .describe("Classify a support ticket.");
 
-const classifier = llm.withStructuredOutput(TicketClassification, { method: "jsonSchema" });
+const classifier = llm.withStructuredOutput(TicketClassification, {
+  method: "jsonSchema",
+});
 
 const tickets = [
   "My password reset link isn't working and I can't access my account!",
@@ -111,13 +126,15 @@ const TodoList = z
   })
   .describe("Extract tasks from text.");
 
-const todoList = await llm.withStructuredOutput(TodoList, { method: "jsonSchema" }).invoke([
-  new HumanMessage(`John's tasks for today:
+const todoList = await llm
+  .withStructuredOutput(TodoList, { method: "jsonSchema" })
+  .invoke([
+    new HumanMessage(`John's tasks for today:
 1. Finish the report (done)
 2. Call the client
 3. Review pull requests (completed)
 4. Schedule team meeting`),
-]);
+  ]);
 
 console.log("=== Arrays and nested objects ===");
 console.log(`Tasks for: ${todoList.owner}`);

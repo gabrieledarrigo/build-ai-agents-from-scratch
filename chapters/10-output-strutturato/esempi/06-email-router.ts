@@ -18,7 +18,9 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Schema and state
@@ -26,7 +28,9 @@ const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-so
 
 const EmailClassification = z
   .object({
-    category: z.enum(["urgent", "important", "spam", "routine"]).describe("Email category"),
+    category: z
+      .enum(["urgent", "important", "spam", "routine"])
+      .describe("Email category"),
     confidence: z.number().describe("Confidence score from 0 to 1"),
     actionRequired: z.boolean().describe("Whether action is required"),
   })
@@ -47,7 +51,9 @@ type Update = typeof EmailState.Update;
 // Nodes
 // ---------------------------------------------------------------------------
 
-const emailClassifier = llm.withStructuredOutput(EmailClassification, { method: "jsonSchema" });
+const emailClassifier = llm.withStructuredOutput(EmailClassification, {
+  method: "jsonSchema",
+});
 
 async function classifyEmail(state: State): Promise<Update> {
   const classification = await emailClassifier.invoke([
@@ -107,7 +113,12 @@ const graph = new StateGraph(EmailState)
   .addNode("spam", handleSpam)
   .addNode("routine", handleRoutine)
   .addEdge(START, "classify")
-  .addConditionalEdges("classify", routeEmail, ["urgent", "important", "spam", "routine"])
+  .addConditionalEdges("classify", routeEmail, [
+    "urgent",
+    "important",
+    "spam",
+    "routine",
+  ])
   .addEdge("urgent", END)
   .addEdge("important", END)
   .addEdge("spam", END)

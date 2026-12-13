@@ -15,7 +15,9 @@ import { HumanMessage } from "@langchain/core/messages";
 import { OutputParserException } from "@langchain/core/output_parsers";
 import { z } from "zod";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 const StrictUserInfo = z
   .object({
@@ -27,16 +29,21 @@ const StrictUserInfo = z
 
 type StrictUserInfo = z.infer<typeof StrictUserInfo>;
 
-const extractor = llm.withStructuredOutput(StrictUserInfo, { method: "jsonSchema" });
+const extractor = llm.withStructuredOutput(StrictUserInfo, {
+  method: "jsonSchema",
+});
 
 // ---------------------------------------------------------------------------
 // 1. Catch the exception
 // ---------------------------------------------------------------------------
 
 /** Either the data or an error message: TypeScript makes callers check which. */
-type ExtractionResult = { success: true; data: StrictUserInfo } | { success: false; error: string };
+type ExtractionResult =
+  { success: true; data: StrictUserInfo } | { success: false; error: string };
 
-async function extractWithErrorHandling(text: string): Promise<ExtractionResult> {
+async function extractWithErrorHandling(
+  text: string,
+): Promise<ExtractionResult> {
   try {
     const data = await extractor.invoke([new HumanMessage(text)]);
     return { success: true, data };
@@ -79,7 +86,9 @@ const extractorWithRaw = llm.withStructuredOutput(StrictUserInfo, {
 });
 
 console.log("=== includeRaw ===");
-const { raw, parsed } = await extractorWithRaw.invoke([new HumanMessage(testCases[2])]);
+const { raw, parsed } = await extractorWithRaw.invoke([
+  new HumanMessage(testCases[2]),
+]);
 
 // The declared type of parsed doesn't include null, but when validation
 // fails LangChain returns null instead of throwing: widen the type to check it.
