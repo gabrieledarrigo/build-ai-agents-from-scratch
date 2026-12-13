@@ -13,7 +13,12 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage } from "@langchain/core/messages";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 import { toolsCondition } from "@langchain/langgraph/prebuilt";
 import { errorProneTools } from "./error-prone-tools.ts";
 import { createSafeToolNode } from "./safe-tool-node.ts";
@@ -21,7 +26,9 @@ import { createSafeToolNode } from "./safe-tool-node.ts";
 type State = typeof MessagesAnnotation.State;
 type Update = typeof MessagesAnnotation.Update;
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 const llmWithTools = llm.bindTools(errorProneTools);
 
 async function chatbot(state: State): Promise<Update> {

@@ -15,7 +15,12 @@
 import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
 import { z } from "zod";
 
@@ -62,7 +67,9 @@ const calculateStatistics = tool(
 
 const groupByCategory = tool(
   ({ categoryColumn, valueColumn, aggregation }) => {
-    console.log(`[group_by_category] Grouping by ${categoryColumn}, aggregating ${valueColumn} using ${aggregation}`);
+    console.log(
+      `[group_by_category] Grouping by ${categoryColumn}, aggregating ${valueColumn} using ${aggregation}`,
+    );
     return `Results grouped by ${categoryColumn} (${aggregation} of ${valueColumn}):
 - Electronics: $245.50
 - Clothing: $125.30
@@ -70,18 +77,24 @@ const groupByCategory = tool(
   },
   {
     name: "group_by_category",
-    description: "Group data by category and aggregate the values of another column.",
+    description:
+      "Group data by category and aggregate the values of another column.",
     schema: z.object({
       categoryColumn: z.string().describe("Column to group by"),
       valueColumn: z.string().describe("Column to aggregate"),
-      aggregation: z.enum(["mean", "sum", "count"]).default("mean").describe("Aggregation method"),
+      aggregation: z
+        .enum(["mean", "sum", "count"])
+        .default("mean")
+        .describe("Aggregation method"),
     }),
   },
 );
 
 const createVisualization = tool(
   ({ chartType, xColumn, yColumn }) => {
-    console.log(`[create_visualization] Creating ${chartType} chart: ${xColumn} vs ${yColumn}`);
+    console.log(
+      `[create_visualization] Creating ${chartType} chart: ${xColumn} vs ${yColumn}`,
+    );
     return `Created ${chartType} chart showing ${xColumn} vs ${yColumn}.
 Chart saved to: /tmp/visualization_${chartType}.png
 Key insights:
@@ -100,13 +113,20 @@ Key insights:
   },
 );
 
-const analysisTools = [loadCsvData, calculateStatistics, groupByCategory, createVisualization];
+const analysisTools = [
+  loadCsvData,
+  calculateStatistics,
+  groupByCategory,
+  createVisualization,
+];
 
 // ---------------------------------------------------------------------------
 // Graph
 // ---------------------------------------------------------------------------
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 const llmWithTools = llm.bindTools(analysisTools);
 
 async function chatbot(state: State): Promise<Update> {
