@@ -1,35 +1,33 @@
 # Capitolo 11: Pattern agentici
 
-Nei capitoli precedenti hai imparato i mattoni di un agente AI: grafi, nodi, tool, routing e output strutturato. Ora vediamo i **pattern architetturali** che combinano questi mattoni in sistemi autonomi.
+Nei capitoli precedenti abbiamo visto i mattoni di un agente AI: grafi, nodi, tool, routing e output strutturato. Ora vediamo i **pattern architetturali** che combinano questi mattoni in sistemi autonomi.
 
 Ogni pattern è un modo diverso di organizzare un agente, con punti di forza e casi d'uso propri. In questo capitolo vedremo i più usati nei sistemi in produzione.
 
-**Questo capitolo è concettuale**: niente codice da eseguire, solo idee e qualche breve estratto. Hai già tutti gli strumenti tecnici per implementare questi pattern.
+**Questo capitolo è concettuale**: niente codice da eseguire, solo idee e qualche breve estratto. Abbiamo già tutti gli strumenti tecnici per implementare questi pattern.
 
-## Cosa imparerai
-
-Alla fine del capitolo conoscerai:
+## Obiettivi
 
 - **ReAct**: ragionare e agire in un ciclo
 - **Plan-and-Execute**: pianificare prima di eseguire
 - **Reflection**: criticare il proprio output e migliorarlo
-- **sistemi multi-agente**: più agenti che collaborano
-- **pattern per l'uso dei tool**: modi diversi di integrare i tool
-- **agenti con memoria**: memoria a breve e a lungo termine
-- **agenti gerarchici**: un manager che coordina dei worker
+- **Sistemi multi-agente**: più agenti che collaborano
+- **Pattern per l'uso dei tool**: modi diversi di integrare i tool
+- **Agenti con memoria**: memoria a breve e a lungo termine
+- **Agenti gerarchici**: un manager che coordina dei worker
 - **Router**: smistare le richieste verso il gestore giusto
 
-Saprai anche confrontarli, combinarli e scegliere quello adatto al tuo problema.
+Vedremo anche come confrontarli, combinarli e scegliere quello adatto al problema da risolvere.
 
 ## Un capitolo senza esempi
 
 Questo capitolo non ha una cartella `esempi/`. I tre pattern principali hanno ciascuno un capitolo dedicato, con il codice completo:
 
-| Pattern | Capitolo |
-|---|---|
-| ReAct | [Capitolo 12 - Agente ReAct](../12-agente-react/) |
+| Pattern          | Capitolo                                                                      |
+| ---------------- | ----------------------------------------------------------------------------- |
+| ReAct            | [Capitolo 12 - Agente ReAct](../12-agente-react/)                             |
 | Plan-and-Execute | [Capitolo 13 - Agente piano ed esecuzione](../13-agente-piano-ed-esecuzione/) |
-| Reflection | [Capitolo 14 - Agenti riflessivi](../14-agenti-riflessivi/) |
+| Reflection       | [Capitolo 14 - Agenti riflessivi](../14-agenti-riflessivi/)                   |
 
 I diagrammi di questo capitolo usano gli stessi nomi dei nodi di quei capitoli. Come sempre, le frecce tratteggiate sono gli archi condizionali.
 
@@ -49,7 +47,7 @@ Thought:     Now I have the weather, I can answer
 Answer:      It's 18°C and sunny in Paris
 ```
 
-**Il punto chiave**: prima di ogni azione l'agente **spiega il suo ragionamento**. Così vedi perché prende ogni decisione, e capisci più facilmente dove sbaglia.
+**Il punto chiave**: prima di ogni azione l'agente **spiega il suo ragionamento**. Così si vede perché prende ogni decisione, e si capisce più facilmente dove sbaglia.
 
 In un grafo, ReAct è un ciclo tra un nodo che chiama il modello e un nodo che esegue i tool:
 
@@ -60,7 +58,7 @@ graph LR
   reasoning -.-> END([END])
 ```
 
-Il nodo `reasoning` decide se chiamare un tool o rispondere. Se chiama un tool, il risultato torna a `reasoning`, che ragiona di nuovo. È lo stesso ciclo che hai costruito con il tool calling automatico nel [capitolo 6](../06-tool-calling-automatico/).
+Il nodo `reasoning` decide se chiamare un tool o rispondere. Se chiama un tool, il risultato torna a `reasoning`, che ragiona di nuovo. È lo stesso ciclo che abbiamo costruito con il tool calling automatico nel [capitolo 6](../06-tool-calling-automatico/).
 
 ### Componenti
 
@@ -71,18 +69,18 @@ Il nodo `reasoning` decide se chiamare un tool o rispondere. Se chiama un tool, 
 
 ### Quando usarlo
 
-- compiti che richiedono un ragionamento in più passi
-- quando ti serve trasparenza: vedere perché l'agente ha preso una decisione
-- problemi complessi, in cui non sai in anticipo quali passi serviranno
-- quando è importante poter fare il debug del comportamento dell'agente
+- Compiti che richiedono un ragionamento in più passi
+- Quando serve trasparenza: vedere perché l'agente ha preso una decisione
+- Problemi complessi, in cui non si sa in anticipo quali passi serviranno
+- Quando è importante poter fare il debug del comportamento dell'agente
 
 ### Punti di forza e debolezze
 
-| Punti di forza | Debolezze |
-|---|---|
-| **Trasparente**: vedi il ragionamento dell'agente | **Lento**: il ragionamento richiede chiamate in più all'LLM |
-| **Flessibile**: si adatta a quello che osserva | **Costoso in token**: anche il testo del ragionamento consuma token |
-| **Facile da correggere**: capisci dove qualcosa è andato storto | **Può ragionare troppo**: anche quando l'azione è ovvia |
+| Punti di forza                                                     | Debolezze                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| **Trasparente**: il ragionamento dell'agente è visibile            | **Lento**: il ragionamento richiede chiamate in più all'LLM         |
+| **Flessibile**: si adatta a quello che osserva                     | **Costoso in token**: anche il testo del ragionamento consuma token |
+| **Facile da correggere**: si capisce dove qualcosa è andato storto | **Può ragionare troppo**: anche quando l'azione è ovvia             |
 
 ### Esempi
 
@@ -117,10 +115,10 @@ Con Plan-and-Execute (pianifica ed esegui) l'agente prima crea un **piano comple
 ### Come funziona
 
 1. **Pianificazione**: l'agente scrive il piano, per esempio:
-   1. cercare i dati sui ricavi dell'azienda
-   2. cercare i dati sulle spese
-   3. calcolare il margine di profitto
-   4. scrivere un report di sintesi
+   1. Cercare i dati sui ricavi dell'azienda
+   2. Cercare i dati sulle spese
+   3. Calcolare il margine di profitto
+   4. Scrivere un report di sintesi
 2. **Esecuzione**: esegue il passo 1, poi il 2, il 3 e il 4
 3. **Conclusione**: restituisce il risultato finale
 
@@ -131,7 +129,7 @@ graph LR
   executor -.-> finalizer --> END([END])
 ```
 
-Il `planner` produce il piano, di solito come output strutturato (lo hai visto nel [capitolo 10](../10-output-strutturato/)). L'`executor` esegue un passo alla volta e torna su se stesso finché restano passi da fare. Il `finalizer` mette insieme i risultati.
+Il `planner` produce il piano, di solito come output strutturato (lo abbiamo visto nel [capitolo 10](../10-output-strutturato/)). L'`executor` esegue un passo alla volta e torna su se stesso finché restano passi da fare. Il `finalizer` mette insieme i risultati.
 
 ### Componenti
 
@@ -142,19 +140,19 @@ Il `planner` produce il piano, di solito come output strutturato (lo hai visto n
 
 ### Quando usarlo
 
-- compiti ben definiti, con passi chiari
-- quando pianificare in anticipo fa risparmiare tempo
-- quando l'ordine di esecuzione conta
-- quando è utile vedere tutto il piano prima di iniziare
+- Compiti ben definiti, con passi chiari
+- Quando pianificare in anticipo fa risparmiare tempo
+- Quando l'ordine di esecuzione conta
+- Quando è utile vedere tutto il piano prima di iniziare
 
 ### Punti di forza e debolezze
 
-| Punti di forza | Debolezze |
-|---|---|
-| **Ordinato**: struttura chiara dall'inizio alla fine | **Rigido**: difficile adattarsi se la situazione cambia a metà |
-| **Efficiente**: la pianificazione evita passi ridondanti | **Costo iniziale**: si pianifica prima di fare qualsiasi cosa |
-| **Prevedibile**: sai cosa succederà prima di eseguire | **Pianificazione eccessiva**: può prevedere casi che non si presentano |
-| **Tracciabile**: è facile seguire i progressi | **Unico punto di guasto**: un piano sbagliato porta a un'esecuzione sbagliata |
+| Punti di forza                                           | Debolezze                                                                     |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Ordinato**: struttura chiara dall'inizio alla fine     | **Rigido**: difficile adattarsi se la situazione cambia a metà                |
+| **Efficiente**: la pianificazione evita passi ridondanti | **Costo iniziale**: si pianifica prima di fare qualsiasi cosa                 |
+| **Prevedibile**: si sa cosa succederà prima di eseguire  | **Pianificazione eccessiva**: può prevedere casi che non si presentano        |
+| **Tracciabile**: è facile seguire i progressi            | **Unico punto di guasto**: un piano sbagliato porta a un'esecuzione sbagliata |
 
 ### Esempio
 
@@ -212,20 +210,20 @@ Il criterio di arresto è la funzione di routing dell'arco condizionale che part
 
 ### Quando usarlo
 
-- quando la qualità dell'output è fondamentale
-- compiti creativi, come scrivere testi
-- compiti con criteri di qualità soggettivi
-- generazione e revisione di codice
-- quando puoi permetterti più iterazioni
+- Quando la qualità dell'output è fondamentale
+- Compiti creativi, come scrivere testi
+- Compiti con criteri di qualità soggettivi
+- Generazione e revisione di codice
+- Quando ci si può permettere più iterazioni
 
 ### Punti di forza e debolezze
 
-| Punti di forza | Debolezze |
-|---|---|
-| **Qualità**: ogni iterazione migliora l'output | **Costoso**: più chiamate all'LLM per ogni compito |
-| **Si corregge da solo**: trova i propri errori | **Lento**: le iterazioni richiedono tempo |
+| Punti di forza                                      | Debolezze                                                      |
+| --------------------------------------------------- | -------------------------------------------------------------- |
+| **Qualità**: ogni iterazione migliora l'output      | **Costoso**: più chiamate all'LLM per ogni compito             |
+| **Si corregge da solo**: trova i propri errori      | **Lento**: le iterazioni richiedono tempo                      |
 | **Sfumato**: può rifinire in base a criteri sottili | **Può stabilizzarsi**: la critica non sempre migliora l'output |
-| **Autonomo**: non serve un intervento umano | **Può rifinire troppo**: cambia anche ciò che andava già bene |
+| **Autonomo**: non serve un intervento umano         | **Può rifinire troppo**: cambia anche ciò che andava già bene  |
 
 ### Esempio
 
@@ -272,9 +270,8 @@ graph TD
 In LangGraph.js ogni agente può essere un grafo a sé. Un grafo compilato si può aggiungere come nodo di un altro grafo, così il coordinatore lo chiama come un nodo qualsiasi:
 
 ```ts
-const manager = new StateGraph(State)
-  .addNode("research_agent", researchGraph) // un grafo compilato con .compile()
-  // ...
+const manager = new StateGraph(State).addNode("research_agent", researchGraph); // un grafo compilato con .compile()
+// ...
 ```
 
 ### Componenti
@@ -286,24 +283,24 @@ const manager = new StateGraph(State)
 
 ### Quando usarlo
 
-- compiti che richiedono competenze diverse
-- workflow complessi, con fasi distinte
-- quando sotto-compiti diversi richiedono tool diversi
-- quando conta la scalabilità, con agenti eseguiti in parallelo
-- quando è utile separare nettamente le responsabilità
+- Compiti che richiedono competenze diverse
+- Workflow complessi, con fasi distinte
+- Quando sotto-compiti diversi richiedono tool diversi
+- Quando conta la scalabilità, con agenti eseguiti in parallelo
+- Quando è utile separare nettamente le responsabilità
 
 ### Punti di forza e debolezze
 
-| Punti di forza | Debolezze |
-|---|---|
-| **Specializzazione**: ogni agente è esperto del suo dominio | **Complessità**: più parti da gestire |
-| **Scalabilità**: gli agenti possono lavorare in parallelo | **Costo di coordinamento**: gli agenti devono comunicare |
+| Punti di forza                                                       | Debolezze                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Specializzazione**: ogni agente è esperto del suo dominio          | **Complessità**: più parti da gestire                         |
+| **Scalabilità**: gli agenti possono lavorare in parallelo            | **Costo di coordinamento**: gli agenti devono comunicare      |
 | **Modularità**: è facile aggiungere, togliere o aggiornare un agente | **Debug**: è più difficile seguire un problema tra più agenti |
-| **Separazione**: prompt e tool diversi per ogni agente | **Costo**: più agenti, più chiamate all'LLM |
+| **Separazione**: prompt e tool diversi per ogni agente               | **Costo**: più agenti, più chiamate all'LLM                   |
 
 ### Architetture comuni
 
-- **Hub-and-spoke (manager-worker)**: un manager al centro delega e i worker gli riportano i risultati. Se i livelli sono più di uno, è un agente gerarchico (vedi la [sezione 7](#7-agenti-gerarchici)).
+- **Hub-and-spoke (manager-worker)**: un manager al centro delega e i worker gli riportano i risultati. Se i livelli sono più di uno, è un agente gerarchico (ne parliamo nella [sezione 7](#7-agenti-gerarchici)).
 - **Pipeline sequenziale**: `Agent 1 → Agent 2 → Agent 3 → output finale`. Ogni agente elabora il risultato e lo passa al successivo.
 - **Dibattito o consenso**: più agenti discutono da prospettive diverse finché non arrivano a una risposta condivisa.
 
@@ -311,9 +308,9 @@ const manager = new StateGraph(State)
 
 Un team di sviluppo software:
 
-- **product manager**: definisce i requisiti
-- **sviluppatore backend**: scrive il codice delle API
-- **sviluppatore frontend**: crea l'interfaccia
+- **Product manager**: definisce i requisiti
+- **Sviluppatore backend**: scrive il codice delle API
+- **Sviluppatore frontend**: crea l'interfaccia
 - **QA**: testa e trova i bug
 - **DevOps**: gestisce il rilascio
 
@@ -333,7 +330,7 @@ Agent: [calls get_weather("current_location")]
 Agent: It's 22°C and sunny
 ```
 
-**Quando usarlo**: per esigenze semplici, con pochi tool. È quello che hai fatto nei capitoli [5](../05-tool-calling-di-base/) e [6](../06-tool-calling-automatico/).
+**Quando usarlo**: per esigenze semplici, con pochi tool. È quello che abbiamo fatto nei capitoli [5](../05-tool-calling-di-base/) e [6](../06-tool-calling-automatico/).
 
 ### B. Scelta dei tool con routing
 
@@ -384,9 +381,9 @@ function modelFor(role: "admin" | "user") {
 }
 ```
 
-Il modello vede solo i tool che gli hai collegato con `bindTools`. Se un utente normale chiede di cancellare un account, il modello non ha nemmeno il tool per farlo.
+Il modello vede solo i tool che gli abbiamo collegato con `bindTools`. Se un utente normale chiede di cancellare un account, il modello non ha nemmeno il tool per farlo.
 
-**Quando usarlo**: per sicurezza, permessi e capacità che dipendono dal contesto. Ricordati di applicare lo stesso controllo anche al nodo che esegue i tool, non solo al modello.
+**Quando usarlo**: per sicurezza, permessi e capacità che dipendono dal contesto. Lo stesso controllo va applicato anche al nodo che esegue i tool, non solo al modello.
 
 ## 6. Agenti con memoria
 
@@ -396,46 +393,49 @@ Un agente con memoria conserva delle informazioni tra un'interazione e l'altra, 
 
 ### Tipi di memoria
 
-| Tipo | Che cosa contiene | Quanto dura |
-|---|---|---|
-| **A breve termine** (di sessione) | La conversazione in corso, il contesto immediato | Fino alla fine della sessione |
-| **A lungo termine** (persistente) | Preferenze, fatti e storia dell'utente, salvati in un database | Tra una sessione e l'altra |
-| **Di lavoro** | Risultati intermedi durante un compito | Fino alla fine del compito |
-| **Episodica** | Interazioni passate specifiche: _"L'ultima volta mi hai chiesto di TypeScript…"_ | A lungo termine |
-| **Semantica** | Conoscenze generali sull'utente: _"Preferisce un tono formale"_, _"Programma in TypeScript"_ | A lungo termine |
+| Tipo                              | Che cosa contiene                                                                            | Quanto dura                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------- |
+| **A breve termine** (di sessione) | La conversazione in corso, il contesto immediato                                             | Fino alla fine della sessione |
+| **A lungo termine** (persistente) | Preferenze, fatti e storia dell'utente, salvati in un database                               | Tra una sessione e l'altra    |
+| **Di lavoro**                     | Risultati intermedi durante un compito                                                       | Fino alla fine del compito    |
+| **Episodica**                     | Interazioni passate specifiche: _"L'ultima volta mi hai chiesto di TypeScript…"_             | A lungo termine               |
+| **Semantica**                     | Conoscenze generali sull'utente: _"Preferisce un tono formale"_, _"Programma in TypeScript"_ | A lungo termine               |
 
 In LangGraph.js:
 
-- la **memoria a breve termine** è un _checkpointer_, per esempio `MemorySaver`: salva lo stato del grafo per ogni conversazione, identificata da un `thread_id`
-- la **memoria a lungo termine** è uno _store_, per esempio `InMemoryStore`: conserva dati che valgono per tutte le conversazioni
-- la **memoria di lavoro** è lo stato del grafo stesso
+- La **memoria a breve termine** è un _checkpointer_, per esempio `MemorySaver`: salva lo stato del grafo per ogni conversazione, identificata da un `thread_id`
+- La **memoria a lungo termine** è uno _store_, per esempio `InMemoryStore`: conserva dati che valgono per tutte le conversazioni
+- La **memoria di lavoro** è lo stato del grafo stesso
 
 ```ts
 const graph = builder.compile({
   checkpointer: new MemorySaver(), // memoria a breve termine, per thread
-  store: new InMemoryStore(),      // memoria a lungo termine, tra i thread
+  store: new InMemoryStore(), // memoria a lungo termine, tra i thread
 });
 
 const config = { configurable: { thread_id: "user-42" } };
-await graph.invoke({ messages: [{ role: "user", content: "I prefer coffee over tea" }] }, config);
+await graph.invoke(
+  { messages: [{ role: "user", content: "I prefer coffee over tea" }] },
+  config,
+);
 ```
 
-Se invochi di nuovo il grafo con lo stesso `thread_id`, il nodo riceve anche i messaggi delle invocazioni precedenti. Con un `thread_id` diverso, la conversazione riparte da zero.
+Se si invoca di nuovo il grafo con lo stesso `thread_id`, il nodo riceve anche i messaggi delle invocazioni precedenti. Con un `thread_id` diverso, la conversazione riparte da zero.
 
 ### Come funziona
 
-1. arriva la richiesta dell'utente
-2. l'agente recupera i ricordi pertinenti
-3. combina richiesta, ricordi e istruzioni in un prompt
-4. l'LLM elabora il prompt e genera la risposta
-5. l'agente salva i nuovi ricordi
+1. Arriva la richiesta dell'utente
+2. L'agente recupera i ricordi pertinenti
+3. Combina richiesta, ricordi e istruzioni in un prompt
+4. L'LLM elabora il prompt e genera la risposta
+5. L'agente salva i nuovi ricordi
 
 ### Quando usarlo
 
-- esperienze personalizzate
-- conversazioni con più scambi
-- quando l'agente deve imparare le preferenze dell'utente
-- quando serve continuità tra una sessione e l'altra
+- Esperienze personalizzate
+- Conversazioni con più scambi
+- Quando l'agente deve imparare le preferenze dell'utente
+- Quando serve continuità tra una sessione e l'altra
 
 ### Esempi
 
@@ -452,7 +452,7 @@ Session 2
   Agent: Try Java House: excellent coffee and a good breakfast menu
 ```
 
-Un assistente per la programmazione può ricordare il linguaggio preferito, i pattern che usi spesso, i bug già risolti e la struttura del progetto.
+Un assistente per la programmazione può ricordare il linguaggio preferito, i pattern che l'utente usa spesso, i bug già risolti e la struttura del progetto.
 
 ## 7. Agenti gerarchici
 
@@ -478,19 +478,19 @@ La gerarchia può avere due livelli (un manager e i suoi worker) o di più: un m
 
 ### Responsabilità
 
-| Il manager | I worker |
-|---|---|
-| Divide il compito in sotto-compiti | Eseguono il sotto-compito assegnato |
-| Delega i sotto-compiti | Riportano i risultati al manager |
-| Controlla i progressi | Chiedono aiuto se serve |
+| Il manager                                    | I worker                             |
+| --------------------------------------------- | ------------------------------------ |
+| Divide il compito in sotto-compiti            | Eseguono il sotto-compito assegnato  |
+| Delega i sotto-compiti                        | Riportano i risultati al manager     |
+| Controlla i progressi                         | Chiedono aiuto se serve              |
 | Aggrega i risultati e ne controlla la qualità | Restano concentrati sul loro dominio |
 
 ### Quando usarlo
 
-- compiti complessi che si possono dividere in sotto-compiti indipendenti
-- quando sotto-compiti diversi richiedono competenze diverse
-- quando conviene eseguire i sotto-compiti in parallelo
-- quando servono coordinamento e aggregazione dei risultati
+- Compiti complessi che si possono dividere in sotto-compiti indipendenti
+- Quando sotto-compiti diversi richiedono competenze diverse
+- Quando conviene eseguire i sotto-compiti in parallelo
+- Quando servono coordinamento e aggregazione dei risultati
 
 ### Esempi
 
@@ -532,45 +532,45 @@ In un grafo, un Router è un nodo che classifica la richiesta, di solito con un 
 
 ### Tipi di routing
 
-| Tipo | Criterio | Esempio |
-|---|---|---|
-| **Per intento** | Cosa vuole l'utente | "technical" → agente tecnico, "payment" → agente di fatturazione |
+| Tipo                | Criterio                        | Esempio                                                                                           |
+| ------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Per intento**     | Cosa vuole l'utente             | "technical" → agente tecnico, "payment" → agente di fatturazione                                  |
 | **Per complessità** | Quanto è difficile la richiesta | Richiesta semplice → modello veloce ed economico; richiesta complessa → modello potente e costoso |
-| **Per capacità** | Cosa serve per rispondere | Serve il tool X → l'agente che ha il tool X |
-| **Per carico** | Chi è più libero | L'agente meno occupato, per bilanciare il lavoro |
+| **Per capacità**    | Cosa serve per rispondere       | Serve il tool X → l'agente che ha il tool X                                                       |
+| **Per carico**      | Chi è più libero                | L'agente meno occupato, per bilanciare il lavoro                                                  |
 
 ### Quando usarlo
 
-- richieste di tipo diverso, che vanno gestite in modo diverso
-- quando hai più agenti specializzati
-- quando conta ottimizzare costo, velocità o precisione
-- quando i criteri di smistamento sono chiari
+- Richieste di tipo diverso, che vanno gestite in modo diverso
+- Quando ci sono più agenti specializzati
+- Quando conta ottimizzare costo, velocità o precisione
+- Quando i criteri di smistamento sono chiari
 
 ### Punti di forza
 
 - **Efficienza**: l'agente giusto per ogni compito
 - **Specializzazione**: ogni gestore si può ottimizzare per il suo caso
 - **Scalabilità**: è facile aggiungere nuovi gestori
-- **Risparmio**: usi gli agenti costosi solo quando servono
+- **Risparmio**: gli agenti costosi si usano solo quando servono
 
 ### Esempi
 
 Un servizio clienti: un reset della password va a un agente automatico, una contestazione di fattura allo specialista della fatturazione, un bug tecnico al supporto di ingegneria, una domanda commerciale all'agente vendite.
 
-Un sistema di moderazione: i contenuti chiaramente sicuri vengono approvati subito, quelli chiaramente dannosi rifiutati subito, quelli ambigui finiscono in una coda di revisione umana (un caso di human in the loop). Nel [capitolo 3](../03-archi-condizionali/) ne hai costruito una versione senza LLM.
+Un sistema di moderazione: i contenuti chiaramente sicuri vengono approvati subito, quelli chiaramente dannosi rifiutati subito, quelli ambigui finiscono in una coda di revisione umana (un caso di human in the loop). Nel [capitolo 3](../03-archi-condizionali/) ne abbiamo costruito una versione senza LLM.
 
 ## Confronto tra i pattern
 
-| Pattern | Ideale per | Complessità | Costo | Velocità |
-|---|---|---|---|---|
-| **ReAct** | Ragionamento in più passi, trasparenza | Media | Medio | Bassa |
-| **Plan-and-Execute** | Workflow strutturati, compiti prevedibili | Media | Medio | Media |
-| **Reflection** | Output di alta qualità, compiti creativi | Bassa | Alto | Bassa |
-| **Multi-agente** | Competenze diverse, lavoro in parallelo | Alta | Alto | Alta, se in parallelo |
-| **Uso dei tool** | Estendere le capacità, compiere azioni | Bassa | Basso | Alta |
-| **Con memoria** | Personalizzazione, continuità | Media | Medio | Media |
-| **Gerarchico** | Compiti complessi e scomponibili | Alta | Medio | Media |
-| **Router** | Classificazione, delega | Bassa | Basso | Alta |
+| Pattern              | Ideale per                                | Complessità | Costo | Velocità              |
+| -------------------- | ----------------------------------------- | ----------- | ----- | --------------------- |
+| **ReAct**            | Ragionamento in più passi, trasparenza    | Media       | Medio | Bassa                 |
+| **Plan-and-Execute** | Workflow strutturati, compiti prevedibili | Media       | Medio | Media                 |
+| **Reflection**       | Output di alta qualità, compiti creativi  | Bassa       | Alto  | Bassa                 |
+| **Multi-agente**     | Competenze diverse, lavoro in parallelo   | Alta        | Alto  | Alta, se in parallelo |
+| **Uso dei tool**     | Estendere le capacità, compiere azioni    | Bassa       | Basso | Alta                  |
+| **Con memoria**      | Personalizzazione, continuità             | Media       | Medio | Media                 |
+| **Gerarchico**       | Compiti complessi e scomponibili          | Alta        | Medio | Media                 |
+| **Router**           | Classificazione, delega                   | Bassa       | Basso | Alta                  |
 
 ## Combinare i pattern
 
@@ -583,50 +583,50 @@ Gli agenti reali spesso **combinano più pattern**. Alcuni esempi:
 
 ## Scegliere il pattern giusto
 
-Fatti queste domande:
+Le domande da porsi sono queste:
 
 1. **Quanto è complesso il compito?** Semplice e diretto: basta l'uso dei tool. In più passi, con ragionamento: ReAct. Complesso e scomponibile: Plan-and-Execute o un agente gerarchico.
 2. **Che qualità serve?** La massima possibile: Reflection. Basta una risposta buona: esecuzione diretta.
 3. **Quali competenze servono?** Un solo dominio: un solo agente. Più domini: un sistema multi-agente o gerarchico.
 4. **Serve personalizzazione?** Se le risposte generiche vanno bene, niente memoria. Altrimenti, un agente con memoria.
-5. **Serve trasparenza?** Se devi capire il ragionamento dell'agente: ReAct.
-6. **Qual è il budget?** Con pochi token a disposizione, scegli i pattern più efficienti. Se la qualità conta più del costo: Reflection o multi-agente.
-7. **Quanto deve essere veloce?** In tempo reale: pattern veloci, come il Router. Se puoi aspettare: Reflection o sistemi multi-agente complessi.
+5. **Serve trasparenza?** Se bisogna capire il ragionamento dell'agente: ReAct.
+6. **Qual è il budget?** Con pochi token a disposizione: i pattern più efficienti. Se la qualità conta più del costo: Reflection o multi-agente.
+7. **Quanto deve essere veloce?** In tempo reale: pattern veloci, come il Router. Se si può aspettare: Reflection o sistemi multi-agente complessi.
 
 ## Buone pratiche
 
-1. **Parti semplice**: inizia con il pattern più semplice e aggiungi complessità solo se serve.
-2. **Misura**: tieni traccia di tasso di successo, tempi di risposta, token consumati e soddisfazione degli utenti.
-3. **Itera**: i pattern evolvono con l'uso reale. Raccogli il feedback degli utenti e usalo.
-4. **Documenta le scelte**: scrivi perché hai scelto un pattern invece di un altro.
-5. **Osserva**: aggiungi log per capire cosa fa l'agente e dove sbaglia.
-6. **Testa i casi limite**: verifica che il pattern regga anche le situazioni insolite.
-7. **Considera i costi**: bilancia la qualità con il consumo di token.
+1. **Partire dal semplice**: iniziare con il pattern più semplice e aggiungere complessità solo se serve.
+2. **Misurare**: tenere traccia di tasso di successo, tempi di risposta, token consumati e soddisfazione degli utenti.
+3. **Iterare**: i pattern evolvono con l'uso reale. Raccogliere il feedback degli utenti e usarlo.
+4. **Documentare le scelte**: scrivere perché si è scelto un pattern invece di un altro.
+5. **Osservare**: aggiungere log per capire cosa fa l'agente e dove sbaglia.
+6. **Testare i casi limite**: verificare che il pattern regga anche le situazioni insolite.
+7. **Considerare i costi**: bilanciare la qualità con il consumo di token.
 
 ## Riepilogo
 
-| Pattern | L'idea in una riga | In LangGraph.js |
-|---|---|---|
-| ReAct | Ragiona, agisci, osserva, ripeti | Ciclo tra un nodo del modello e un `ToolNode` |
-| Plan-and-Execute | Prima il piano, poi l'esecuzione passo per passo | `planner` con output strutturato, `executor` in ciclo |
-| Reflection | Genera, critica, migliora | Ciclo `generator` → `reflector`, con un limite di iterazioni |
-| Multi-agente | Più specialisti che collaborano | Un grafo per agente, usati come nodi di un grafo più grande |
-| Uso dei tool | Modi diversi di integrare i tool | `bindTools`, `ToolNode`, archi normali per le catene fisse |
-| Con memoria | Contesto che dura nel tempo | `checkpointer` per il breve termine, `store` per il lungo termine |
-| Gerarchico | Un manager che delega a dei worker | Grafi annidati su più livelli |
-| Router | Smista ogni richiesta al gestore giusto | Classificazione seguita da un arco condizionale o da un `Command` |
+| Pattern          | L'idea in una riga                               | In LangGraph.js                                                   |
+| ---------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| ReAct            | Ragiona, agisce, osserva, ripete                 | Ciclo tra un nodo del modello e un `ToolNode`                     |
+| Plan-and-Execute | Prima il piano, poi l'esecuzione passo per passo | `planner` con output strutturato, `executor` in ciclo             |
+| Reflection       | Genera, critica, migliora                        | Ciclo `generator` → `reflector`, con un limite di iterazioni      |
+| Multi-agente     | Più specialisti che collaborano                  | Un grafo per agente, usati come nodi di un grafo più grande       |
+| Uso dei tool     | Modi diversi di integrare i tool                 | `bindTools`, `ToolNode`, archi normali per le catene fisse        |
+| Con memoria      | Contesto che dura nel tempo                      | `checkpointer` per il breve termine, `store` per il lungo termine |
+| Gerarchico       | Un manager che delega a dei worker               | Grafi annidati su più livelli                                     |
+| Router           | Smista ogni richiesta al gestore giusto          | Classificazione seguita da un arco condizionale o da un `Command` |
 
 Ogni pattern ha punti di forza e casi d'uso propri. Gli agenti migliori spesso ne combinano più di uno.
 
 ## Prossimi passi
 
-Con le basi tecniche dei capitoli precedenti e le idee di questo capitolo, sei pronto a costruire agenti veri. Nei prossimi capitoli implementeremo i tre pattern principali:
+Con le basi tecniche dei capitoli precedenti e le idee di questo capitolo, siamo pronti a costruire agenti veri. Nei prossimi capitoli implementeremo i tre pattern principali:
 
-- **capitolo 12**: un agente ReAct, che ragiona e usa i tool in un ciclo
-- **capitolo 13**: un agente Plan-and-Execute, che pianifica prima di eseguire
-- **capitolo 14**: un agente riflessivo, che migliora il proprio output con la Reflection
+- **Capitolo 12**: un agente ReAct, che ragiona e usa i tool in un ciclo
+- **Capitolo 13**: un agente Plan-and-Execute, che pianifica prima di eseguire
+- **Capitolo 14**: un agente riflessivo, che migliora il proprio output con la Reflection
 
 ---
 
 **Capitolo precedente**: [Capitolo 10 - Output strutturato](../10-output-strutturato/)
-**Capitolo successivo**: [Capitolo 12 - Agente ReAct](../12-agente-react/): implementa il tuo primo agente con il pattern ReAct.
+**Capitolo successivo**: [Capitolo 12 - Agente ReAct](../12-agente-react/): implementiamo il primo agente con il pattern ReAct.
