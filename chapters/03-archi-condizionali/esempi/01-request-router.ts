@@ -38,7 +38,13 @@ type Update = typeof RequestState.Update;
  */
 function classifyRequest(state: State): Update {
   const request = state.requestText.toLowerCase();
-  const urgentKeywords = ["urgent", "emergency", "critical", "asap", "immediately"];
+  const urgentKeywords = [
+    "urgent",
+    "emergency",
+    "critical",
+    "asap",
+    "immediately",
+  ];
 
   const priority = urgentKeywords.some((keyword) => request.includes(keyword))
     ? "urgent"
@@ -51,7 +57,9 @@ function classifyRequest(state: State): Update {
 
 /** Handle urgent requests with high priority. */
 function handleUrgent(_state: State): Update {
-  console.log("[handle_urgent] Processing URGENT request with priority handling");
+  console.log(
+    "[handle_urgent] Processing URGENT request with priority handling",
+  );
 
   return {
     response:

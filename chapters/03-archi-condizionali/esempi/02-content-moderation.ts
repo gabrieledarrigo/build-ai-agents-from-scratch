@@ -44,7 +44,9 @@ function checkContent(state: State): Update {
     moderationResult = "approved";
   }
 
-  console.log(`[check_content] Moderation result: ${moderationResult.toUpperCase()}`);
+  console.log(
+    `[check_content] Moderation result: ${moderationResult.toUpperCase()}`,
+  );
   return { moderationResult };
 }
 
@@ -55,19 +57,27 @@ function approveContent(_state: State): Update {
 
 function flagForReview(_state: State): Update {
   console.log("[flag_for_review] Content flagged for manual review");
-  return { finalMessage: "⚠️ Your content has been flagged for manual review by our team." };
+  return {
+    finalMessage:
+      "⚠️ Your content has been flagged for manual review by our team.",
+  };
 }
 
 function rejectContent(_state: State): Update {
   console.log("[reject_content] Content rejected");
-  return { finalMessage: "❌ Your content violates our policies and cannot be published." };
+  return {
+    finalMessage:
+      "❌ Your content violates our policies and cannot be published.",
+  };
 }
 
 // ---------------------------------------------------------------------------
 // Routing function with 3 possible paths
 // ---------------------------------------------------------------------------
 
-function routeContent(state: State): "approve_content" | "flag_for_review" | "reject_content" {
+function routeContent(
+  state: State,
+): "approve_content" | "flag_for_review" | "reject_content" {
   console.log(`[route_content] Routing to: ${state.moderationResult} handler`);
 
   switch (state.moderationResult) {

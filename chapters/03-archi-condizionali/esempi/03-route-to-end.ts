@@ -23,7 +23,9 @@ function validateOrder(state: State): Update {
   const isValid = Number.isInteger(state.quantity) && state.quantity > 0;
   console.log(`[validate_order] Order is ${isValid ? "valid" : "INVALID"}`);
 
-  return isValid ? { isValid } : { isValid, status: "Rejected: quantity must be a positive integer." };
+  return isValid
+    ? { isValid }
+    : { isValid, status: "Rejected: quantity must be a positive integer." };
 }
 
 function processOrder(state: State): Update {
