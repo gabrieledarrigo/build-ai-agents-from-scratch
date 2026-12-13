@@ -8,7 +8,11 @@
  * Needs an Anthropic API key. Run with:
  *   npx tsx --env-file=.env chapters/01-introduzione-alla-gen-ai/esempi/03-multi-turn-conversation.ts
  */
-import { AIMessage, type BaseMessage, HumanMessage } from "@langchain/core/messages";
+import {
+  AIMessage,
+  type BaseMessage,
+  HumanMessage,
+} from "@langchain/core/messages";
 import { graph } from "./chatbot-graph.ts";
 
 const turns = [
@@ -39,5 +43,9 @@ for (const [index, userMessage] of turns.entries()) {
 
 console.log("Conversation summary:");
 console.log(`  Total messages: ${messages.length}`);
-console.log(`  User messages:  ${messages.filter((m) => HumanMessage.isInstance(m)).length}`);
-console.log(`  AI messages:    ${messages.filter((m) => AIMessage.isInstance(m)).length}`);
+console.log(
+  `  User messages:  ${messages.filter((m) => HumanMessage.isInstance(m)).length}`,
+);
+console.log(
+  `  AI messages:    ${messages.filter((m) => AIMessage.isInstance(m)).length}`,
+);
