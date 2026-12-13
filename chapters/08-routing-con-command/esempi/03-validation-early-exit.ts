@@ -11,7 +11,13 @@
  * Run with:
  *   npx tsx chapters/08-routing-con-command/esempi/03-validation-early-exit.ts
  */
-import { Annotation, Command, END, START, StateGraph } from "@langchain/langgraph";
+import {
+  Annotation,
+  Command,
+  END,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
 /** A user record with every field present. */
 type User = { name: string; email: string; age: number };
@@ -26,7 +32,11 @@ const ValidationState = Annotation.Root({
   /** The validated user (only set when isValid is true). */
   user: Annotation<User>,
   /** Result of process_data (output). */
-  processedData: Annotation<{ nameUpper: string; emailDomain: string; ageCategory: string }>,
+  processedData: Annotation<{
+    nameUpper: string;
+    emailDomain: string;
+    ageCategory: string;
+  }>,
 });
 
 type State = typeof ValidationState.State;
@@ -42,7 +52,9 @@ type Update = typeof ValidationState.Update;
  * If it is invalid, go straight to END and skip processing.
  * If it is valid, save it as a complete User and continue to process_data.
  */
-function validateInput(state: State): Command<unknown, Update, "process_data" | typeof END> {
+function validateInput(
+  state: State,
+): Command<unknown, Update, "process_data" | typeof END> {
   const { name, email, age } = state.data;
   console.log(`[validate_input] Validating: ${JSON.stringify(state.data)}`);
 
@@ -67,7 +79,10 @@ function validateInput(state: State): Command<unknown, Update, "process_data" | 
 
   // After the checks above, TypeScript knows that name, email and age
   // are all defined, so { name, email, age } is a complete User.
-  return new Command({ goto: "process_data", update: { isValid: true, user: { name, email, age } } });
+  return new Command({
+    goto: "process_data",
+    update: { isValid: true, user: { name, email, age } },
+  });
 }
 
 /** Process valid data. It never runs when validation fails. */
@@ -124,5 +139,7 @@ for (const { title, data } of tests) {
 
   console.log(`\nValid: ${result.isValid}`);
   console.log(`Error: ${result.errorMessage ?? "none"}`);
-  console.log(`Processed data: ${result.processedData ? JSON.stringify(result.processedData) : "skipped"}\n`);
+  console.log(
+    `Processed data: ${result.processedData ? JSON.stringify(result.processedData) : "skipped"}\n`,
+  );
 }

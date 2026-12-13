@@ -14,11 +14,19 @@
  */
 import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { Annotation, Command, END, START, StateGraph } from "@langchain/langgraph";
+import {
+  Annotation,
+  Command,
+  END,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
 // The constructor reads ANTHROPIC_API_KEY from the environment,
 // and throws "Anthropic API key not found" if it is missing.
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Categories, routes and state
@@ -61,7 +69,9 @@ type Update = typeof SupportState.Update;
  *
  * The decision (LLM call) and the routing (Command) live in the same node.
  */
-async function classifyTicket(state: State): Promise<Command<unknown, Update, HandlerNode>> {
+async function classifyTicket(
+  state: State,
+): Promise<Command<unknown, Update, HandlerNode>> {
   console.log("[classify_ticket] Calling LLM to classify the ticket");
 
   const response = await llm.invoke([
@@ -77,11 +87,15 @@ async function classifyTicket(state: State): Promise<Command<unknown, Update, Ha
   const answer = response.text.trim().toLowerCase();
   let category = CATEGORIES.find((c) => c === answer);
   if (category === undefined) {
-    console.log(`[classify_ticket] Unexpected answer "${answer}", defaulting to general`);
+    console.log(
+      `[classify_ticket] Unexpected answer "${answer}", defaulting to general`,
+    );
     category = "general";
   }
 
-  console.log(`[classify_ticket] Classified as: ${category} → ${HANDLERS[category]}`);
+  console.log(
+    `[classify_ticket] Classified as: ${category} → ${HANDLERS[category]}`,
+  );
 
   return new Command({ goto: HANDLERS[category], update: { category } });
 }
@@ -146,7 +160,8 @@ const graph = new StateGraph(SupportState)
 const tests = [
   {
     title: "Test 1: Technical support ticket",
-    ticket: "My application crashes every time I try to upload files larger than 10MB.",
+    ticket:
+      "My application crashes every time I try to upload files larger than 10MB.",
   },
   {
     title: "Test 2: Billing support ticket",
