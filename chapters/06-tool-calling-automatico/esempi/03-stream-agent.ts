@@ -28,7 +28,9 @@ for await (const chunk of stream) {
     // Both nodes return a list of messages. The update type is wider
     // (it also allows a single message or plain objects), so we keep
     // only the real message objects.
-    const messages = Array.isArray(update.messages) ? update.messages.filter((message) => BaseMessage.isInstance(message)) : [];
+    const messages = Array.isArray(update.messages)
+      ? update.messages.filter((message) => BaseMessage.isInstance(message))
+      : [];
 
     for (const message of messages) {
       console.log(`  ${describeMessage(message)}`);
@@ -37,4 +39,6 @@ for await (const chunk of stream) {
   }
 }
 
-console.log("The graph looped between chatbot and tools until the model had its answer.");
+console.log(
+  "The graph looped between chatbot and tools until the model had its answer.",
+);

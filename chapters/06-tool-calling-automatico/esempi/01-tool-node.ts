@@ -36,7 +36,12 @@ for (const t of tools) {
 const aiMessage = new AIMessage({
   content: "",
   tool_calls: [
-    { id: "call_1", name: "multiply", args: { a: 25, b: 4 }, type: "tool_call" },
+    {
+      id: "call_1",
+      name: "multiply",
+      args: { a: 25, b: 4 },
+      type: "tool_call",
+    },
     { id: "call_2", name: "add", args: { a: 10, b: 5 }, type: "tool_call" },
     { id: "call_3", name: "divide", args: { a: 1, b: 0 }, type: "tool_call" },
   ],
@@ -52,7 +57,9 @@ const toolOutput = await toolNode.invoke({
 console.log("\nToolNode output: one ToolMessage per tool call");
 for (const message of toolOutput.messages) {
   if (ToolMessage.isInstance(message)) {
-    console.log(`  ${message.tool_call_id} | ${message.name} → ${message.text}`);
+    console.log(
+      `  ${message.tool_call_id} | ${message.name} → ${message.text}`,
+    );
   }
 }
 
@@ -69,7 +76,11 @@ for (const message of toolOutput.messages) {
 function routeTools(state: State): "tools" | typeof END {
   const lastMessage = state.messages.at(-1);
 
-  if (lastMessage && AIMessage.isInstance(lastMessage) && lastMessage.tool_calls?.length) {
+  if (
+    lastMessage &&
+    AIMessage.isInstance(lastMessage) &&
+    lastMessage.tool_calls?.length
+  ) {
     return "tools";
   }
   return END;

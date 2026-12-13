@@ -9,8 +9,17 @@
  * It creates the model when it is imported, so it needs an API key.
  */
 import { ChatAnthropic } from "@langchain/anthropic";
-import { AIMessage, type BaseMessage, ToolMessage } from "@langchain/core/messages";
-import { END, MessagesAnnotation, START, StateGraph } from "@langchain/langgraph";
+import {
+  AIMessage,
+  type BaseMessage,
+  ToolMessage,
+} from "@langchain/core/messages";
+import {
+  END,
+  MessagesAnnotation,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 import { ToolNode, toolsCondition } from "@langchain/langgraph/prebuilt";
 import { tools } from "./calculator-tools.ts";
 
@@ -21,7 +30,9 @@ type Update = typeof MessagesAnnotation.Update;
 // Step 1: The model, with the tools bound to it
 // ---------------------------------------------------------------------------
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // bindTools sends the tool schemas to the model with every request.
 // The model can then answer with text, with tool calls, or with both.
@@ -66,7 +77,9 @@ export const graph = new StateGraph(MessagesAnnotation)
 /** Return a short, readable description of a message. */
 export function describeMessage(message: BaseMessage): string {
   if (AIMessage.isInstance(message) && message.tool_calls?.length) {
-    const calls = message.tool_calls.map((call) => `${call.name}(${JSON.stringify(call.args)})`);
+    const calls = message.tool_calls.map(
+      (call) => `${call.name}(${JSON.stringify(call.args)})`,
+    );
     return `[ai] calls ${calls.join(", ")}`;
   }
   if (ToolMessage.isInstance(message)) {
