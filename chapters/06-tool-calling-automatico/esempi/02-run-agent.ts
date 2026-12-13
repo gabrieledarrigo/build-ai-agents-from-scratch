@@ -14,8 +14,14 @@ import { describeMessage, graph } from "./calculator-agent.ts";
 
 const examples = [
   { title: "Example 1: Simple math", question: "What is 25 multiplied by 4?" },
-  { title: "Example 2: Multi-step math", question: "What is (10 + 5) multiplied by 3?" },
-  { title: "Example 3: No tools needed", question: "What is the capital of France?" },
+  {
+    title: "Example 2: Multi-step math",
+    question: "What is (10 + 5) multiplied by 3?",
+  },
+  {
+    title: "Example 3: No tools needed",
+    question: "What is the capital of France?",
+  },
 ];
 
 for (const { title, question } of examples) {

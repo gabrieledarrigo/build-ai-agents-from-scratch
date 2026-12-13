@@ -1,25 +1,23 @@
 # Capitolo 6: Tool calling automatico
 
-Nel [capitolo 5](../05-tool-calling-di-base/) hai creato dei tool e li hai eseguiti a mano. Per ogni risposta del modello dovevi:
+Nel [capitolo 5](../05-tool-calling-di-base/) abbiamo creato dei tool e li abbiamo eseguiti a mano. Per ogni risposta del modello dovevamo:
 
-1. controllare se il modello voleva chiamare un tool
-2. eseguire il tool
-3. rimandare il risultato al modello
-4. chiamare di nuovo il modello per avere la risposta finale
+1. Controllare se il modello voleva chiamare un tool
+2. Eseguire il tool
+3. Rimandare il risultato al modello
+4. Chiamare di nuovo il modello per avere la risposta finale
 
 Con un solo tool è fattibile. Con più tool, o con calcoli in più passi, diventa noioso e facile da sbagliare.
 
-In questo capitolo integri i tool direttamente nel grafo. Il grafo li esegue da solo, tutte le volte che servono: questo è il primo vero agente del corso.
+In questo capitolo integriamo i tool direttamente nel grafo. Il grafo li esegue da solo, tutte le volte che servono: questo è il primo vero agente del corso.
 
-## Cosa imparerai
+## Obiettivi
 
-Alla fine del capitolo saprai:
-
-- riconoscere il ciclo dell'agente: pensa → agisci → pensa
-- usare il nodo già pronto `ToolNode` per eseguire i tool in automatico
-- scrivere un arco condizionale che controlla se il modello ha chiesto dei tool, e usare `toolsCondition` che fa lo stesso
-- costruire un agente che usa i tool senza interventi manuali
-- seguire l'esecuzione dell'agente passo per passo con `graph.stream()`
+- Riconoscere il ciclo dell'agente: pensa → agisci → pensa
+- Usare il nodo già pronto `ToolNode` per eseguire i tool in automatico
+- Scrivere un arco condizionale che controlla se il modello ha chiesto dei tool, e usare `toolsCondition` che fa lo stesso
+- Costruire un agente che usa i tool senza interventi manuali
+- Seguire l'esecuzione dell'agente passo per passo con `graph.stream()`
 
 ## Eseguire gli esempi
 
@@ -31,15 +29,15 @@ npx tsx --env-file=.env chapters/06-tool-calling-automatico/esempi/02-run-agent.
 npx tsx --env-file=.env chapters/06-tool-calling-automatico/esempi/03-stream-agent.ts
 ```
 
-Il primo esempio non chiama nessun modello e non serve una API key. Gli altri due chiamano Claude: copia `.env.example` in `.env` e inserisci la tua API key.
+Il primo esempio non chiama nessun modello e non serve una API key. Gli altri due chiamano Claude: copiare `.env.example` in `.env` e inserire la propria API key.
 
-| File | Contenuto |
-|---|---|
-| [calculator-tools.ts](./esempi/calculator-tools.ts) | I tre tool della calcolatrice: `multiply`, `add` e `divide` |
+| File                                                | Contenuto                                                                           |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [calculator-tools.ts](./esempi/calculator-tools.ts) | I tre tool della calcolatrice: `multiply`, `add` e `divide`                         |
 | [calculator-agent.ts](./esempi/calculator-agent.ts) | Il modello, il nodo `chatbot` e il grafo dell'agente. Gli esempi 2 e 3 lo importano |
-| [01-tool-node.ts](./esempi/01-tool-node.ts) | `ToolNode` e la funzione di routing, provati senza modello |
-| [02-run-agent.ts](./esempi/02-run-agent.ts) | Esegue l'agente su tre domande e mostra tutti i messaggi scambiati |
-| [03-stream-agent.ts](./esempi/03-stream-agent.ts) | Segue l'esecuzione dell'agente passo per passo con lo streaming |
+| [01-tool-node.ts](./esempi/01-tool-node.ts)         | `ToolNode` e la funzione di routing, provati senza modello                          |
+| [02-run-agent.ts](./esempi/02-run-agent.ts)         | Esegue l'agente su tre domande e mostra tutti i messaggi scambiati                  |
+| [03-stream-agent.ts](./esempi/03-stream-agent.ts)   | Segue l'esecuzione dell'agente passo per passo con lo streaming                     |
 
 ## Dal tool calling manuale a quello automatico
 
@@ -56,10 +54,10 @@ if (response.tool_calls?.length) {
 
 I problemi:
 
-- serve molto codice ripetitivo
-- è facile sbagliare, per esempio dimenticare un risultato
-- gestire più chiamate a tool nella stessa risposta è scomodo
-- se il modello chiede altri tool dopo aver letto i risultati, serve un ciclo scritto a mano
+- Serve molto codice ripetitivo
+- È facile sbagliare, per esempio dimenticare un risultato
+- Gestire più chiamate a tool nella stessa risposta è scomodo
+- Se il modello chiede altri tool dopo aver letto i risultati, serve un ciclo scritto a mano
 
 In questo capitolo lo stesso lavoro diventa una sola chiamata:
 
@@ -142,7 +140,9 @@ Il campo `messages` ha un _reducer_ che **aggiunge** i nuovi messaggi a quelli c
 Il nodo `chatbot`, in [calculator-agent.ts](./esempi/calculator-agent.ts), chiama il modello con tutta la conversazione:
 
 ```ts
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 const llmWithTools = llm.bindTools(tools);
 
 async function chatbot(state: State): Promise<Update> {
@@ -153,23 +153,23 @@ async function chatbot(state: State): Promise<Update> {
 
 Con `bindTools` il modello conosce i tool. La sua risposta è un `AIMessage` che può:
 
-1. contenere solo testo, se il modello sa già rispondere
-2. contenere delle chiamate a tool nel campo `tool_calls`, se il modello ha bisogno di un tool
+1. Contenere solo testo, se il modello sa già rispondere
+2. Contenere delle chiamate a tool nel campo `tool_calls`, se il modello ha bisogno di un tool
 
 ## Passo 4: ToolNode
 
 Per eseguire i tool non scriviamo un nodo nostro: usiamo `ToolNode`, un nodo già pronto di `@langchain/langgraph/prebuilt`.
 
 ```ts
-new ToolNode(tools)
+new ToolNode(tools);
 ```
 
 Quando il grafo lo esegue, `ToolNode`:
 
-1. prende l'ultimo `AIMessage` della conversazione
-2. per ogni chiamata in `tool_calls`, trova il tool con quel nome e lo esegue con gli argomenti indicati; se le chiamate sono più di una, le esegue in parallelo
-3. crea un `ToolMessage` per ogni chiamata, con il risultato e lo stesso `tool_call_id` della chiamata
-4. restituisce i `ToolMessage` come aggiornamento dello stato: `{ messages: [...] }`
+1. Prende l'ultimo `AIMessage` della conversazione
+2. Per ogni chiamata in `tool_calls`, trova il tool con quel nome e lo esegue con gli argomenti indicati; se le chiamate sono più di una, le esegue in parallelo
+3. Crea un `ToolMessage` per ogni chiamata, con il risultato e lo stesso `tool_call_id` della chiamata
+4. Restituisce i `ToolMessage` come aggiornamento dello stato: `{ messages: [...] }`
 
 Se il risultato non è una stringa, `ToolNode` lo converte in JSON: il numero `100` diventa il testo `"100"`. Se un tool non esiste, riceve argomenti che non rispettano lo schema o lancia un'eccezione, `ToolNode` di solito non si ferma: restituisce un `ToolMessage` con l'errore, così il modello può correggersi. La gestione degli errori è uno dei temi del [capitolo 7](../07-pattern-avanzati-di-toolnode/).
 
@@ -179,7 +179,12 @@ Se il risultato non è una stringa, `ToolNode` lo converte in JSON: il numero `1
 const aiMessage = new AIMessage({
   content: "",
   tool_calls: [
-    { id: "call_1", name: "multiply", args: { a: 25, b: 4 }, type: "tool_call" },
+    {
+      id: "call_1",
+      name: "multiply",
+      args: { a: 25, b: 4 },
+      type: "tool_call",
+    },
     { id: "call_2", name: "add", args: { a: 10, b: 5 }, type: "tool_call" },
     { id: "call_3", name: "divide", args: { a: 1, b: 0 }, type: "tool_call" },
   ],
@@ -197,16 +202,20 @@ ToolNode output: one ToolMessage per tool call
 
 ## Passo 5: la funzione di routing
 
-Ora serve l'arco condizionale che hai visto nel [capitolo 3](../03-archi-condizionali/). Dopo `chatbot`, la funzione di routing guarda l'ultimo messaggio:
+Ora serve l'arco condizionale che abbiamo visto nel [capitolo 3](../03-archi-condizionali/). Dopo `chatbot`, la funzione di routing guarda l'ultimo messaggio:
 
-- se è un `AIMessage` con delle chiamate a tool, va al nodo `"tools"`
-- altrimenti il modello ha dato la risposta finale, e il grafo termina
+- Se è un `AIMessage` con delle chiamate a tool, va al nodo `"tools"`
+- Altrimenti il modello ha dato la risposta finale, e il grafo termina
 
 ```ts
 function routeTools(state: State): "tools" | typeof END {
   const lastMessage = state.messages.at(-1);
 
-  if (lastMessage && AIMessage.isInstance(lastMessage) && lastMessage.tool_calls?.length) {
+  if (
+    lastMessage &&
+    AIMessage.isInstance(lastMessage) &&
+    lastMessage.tool_calls?.length
+  ) {
     return "tools";
   }
   return END;
@@ -271,7 +280,7 @@ Le scelte e le parole del modello possono cambiare da un'esecuzione all'altra.
 
 ## Esempio 3: seguire l'agente con lo streaming
 
-`graph.invoke()` restituisce solo lo stato finale. Per vedere ogni passo mentre succede, usa `graph.stream()`:
+`graph.invoke()` restituisce solo lo stato finale. Per vedere ogni passo mentre succede, si usa `graph.stream()`:
 
 ```ts
 const stream = await graph.stream(
@@ -286,7 +295,7 @@ for await (const chunk of stream) {
 }
 ```
 
-`graph.stream()` restituisce una promise: prima la attendi con `await`, poi leggi i pezzi con `for await`. Con `streamMode: "updates"` ogni pezzo è un oggetto con una sola chiave, il nome del nodo appena eseguito, e come valore l'aggiornamento che il nodo ha restituito.
+`graph.stream()` restituisce una promise: prima si attende con `await`, poi si leggono i pezzi con `for await`. Con `streamMode: "updates"` ogni pezzo è un oggetto con una sola chiave, il nome del nodo appena eseguito, e come valore l'aggiornamento che il nodo ha restituito.
 
 In [03-stream-agent.ts](./esempi/03-stream-agent.ts) chiediamo _"Calculate 100 divided by 4, then add 10 to the result"_. L'output alterna i due nodi finché il modello non ha la risposta, più o meno così:
 
@@ -311,21 +320,21 @@ Step 5: chatbot
 
 `streamMode` decide cosa contiene ogni pezzo. Le modalità principali sono:
 
-| Modalità | Cosa ricevi |
-|---|---|
-| `"updates"` | Per ogni nodo eseguito, l'aggiornamento che ha restituito: `{ chatbot: { messages: [...] } }` |
-| `"values"` | Lo stato completo dopo ogni passo, a partire dall'input |
+| Modalità     | Cosa contiene ogni pezzo                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------- |
+| `"updates"`  | Per ogni nodo eseguito, l'aggiornamento che ha restituito: `{ chatbot: { messages: [...] } }`         |
+| `"values"`   | Lo stato completo dopo ogni passo, a partire dall'input                                               |
 | `"messages"` | I messaggi prodotti dentro i nodi, un pezzo alla volta: con un modello, i token man mano che arrivano |
-| `"debug"` | Eventi dettagliati sull'esecuzione di ogni passo, utili per il debug |
-| `"custom"` | I dati che scrivi tu dai nodi |
+| `"debug"`    | Eventi dettagliati sull'esecuzione di ogni passo, utili per il debug                                  |
+| `"custom"`   | I dati scritti esplicitamente dai nodi                                                                |
 
-Per un grafo compilato da uno `StateGraph`, se non passi `streamMode` vale `"updates"`. Puoi anche chiedere più modalità insieme, con un array: `streamMode: ["updates", "debug"]`. In quel caso ogni pezzo è una coppia `[modalità, dati]`.
+Per un grafo compilato da uno `StateGraph`, se non si passa `streamMode` vale `"updates"`. Si possono anche chiedere più modalità insieme, con un array: `streamMode: ["updates", "debug"]`. In quel caso ogni pezzo è una coppia `[modalità, dati]`.
 
 ## Quante volte può girare il ciclo
 
 Se il modello continuasse a chiedere tool all'infinito, il ciclo non finirebbe mai. Per evitarlo, LangGraph conta i passi; in questo grafo, ogni esecuzione di un nodo è un passo. Dopo 25 passi il grafo si ferma con un `GraphRecursionError`.
 
-Puoi cambiare il limite con l'opzione `recursionLimit`:
+Il limite si cambia con l'opzione `recursionLimit`:
 
 ```ts
 await graph.invoke(input, { recursionLimit: 50 });
@@ -335,15 +344,15 @@ Per una calcolatrice 25 passi bastano e avanzano: ogni giro del ciclo ne usa due
 
 ## Riepilogo
 
-| Concetto | In breve | Nel codice |
-|---|---|---|
-| Ciclo dell'agente | Pensa (modello) → agisci (tool) → pensa, finché il modello non ha la risposta | L'arco `tools → chatbot` |
-| `bindTools` | Fa conoscere i tool al modello | `llm.bindTools(tools)` |
-| `MessagesAnnotation` | Uno stato con la sola conversazione; i nuovi messaggi si aggiungono | `new StateGraph(MessagesAnnotation)` |
-| `ToolNode` | Esegue le chiamate dell'ultimo `AIMessage` e aggiunge un `ToolMessage` per ciascuna | `new ToolNode(tools)` |
-| `toolsCondition` | Va a `"tools"` se ci sono chiamate a tool, altrimenti a `END` | `.addConditionalEdges("chatbot", toolsCondition, ["tools", END])` |
-| Streaming | Mostra i passi mentre succedono | `await graph.stream(input, { streamMode: "updates" })` |
-| Limite di passi | Ferma un ciclo che non finisce | `{ recursionLimit: 50 }` |
+| Concetto             | In breve                                                                            | Nel codice                                                        |
+| -------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Ciclo dell'agente    | Pensa (modello) → agisci (tool) → pensa, finché il modello non ha la risposta       | L'arco `tools → chatbot`                                          |
+| `bindTools`          | Fa conoscere i tool al modello                                                      | `llm.bindTools(tools)`                                            |
+| `MessagesAnnotation` | Uno stato con la sola conversazione; i nuovi messaggi si aggiungono                 | `new StateGraph(MessagesAnnotation)`                              |
+| `ToolNode`           | Esegue le chiamate dell'ultimo `AIMessage` e aggiunge un `ToolMessage` per ciascuna | `new ToolNode(tools)`                                             |
+| `toolsCondition`     | Va a `"tools"` se ci sono chiamate a tool, altrimenti a `END`                       | `.addConditionalEdges("chatbot", toolsCondition, ["tools", END])` |
+| Streaming            | Mostra i passi mentre succedono                                                     | `await graph.stream(input, { streamMode: "updates" })`            |
+| Limite di passi      | Ferma un ciclo che non finisce                                                      | `{ recursionLimit: 50 }`                                          |
 
 La forma del grafo da ricordare:
 
@@ -357,14 +366,14 @@ graph LR
 
 ## Prossimi passi
 
-Hai costruito il tuo primo agente: un grafo che decide da solo quali tool usare e quante volte.
+Abbiamo costruito il nostro primo agente: un grafo che decide da solo quali tool usare e quante volte.
 
-Nel prossimo capitolo approfondirai `ToolNode`:
+Nel prossimo capitolo approfondiremo `ToolNode`:
 
-- cosa fa dietro le quinte
-- come dividere i tool tra più `ToolNode`
-- come gestire gli errori dei tool
-- come aggiungere log e controlli per usare l'agente in produzione
+- Cosa fa dietro le quinte
+- Come dividere i tool tra più `ToolNode`
+- Come gestire gli errori dei tool
+- Come aggiungere log e controlli per usare l'agente in produzione
 
 ---
 
