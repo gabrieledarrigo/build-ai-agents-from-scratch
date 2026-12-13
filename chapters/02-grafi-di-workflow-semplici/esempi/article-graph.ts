@@ -63,7 +63,8 @@ export function extractInfo(state: ArticleStateType): ArticleStateUpdate {
  */
 export function analyzeContent(state: ArticleStateType): ArticleStateUpdate {
   const article = state.articleText.toLowerCase();
-  const mentions = (...words: string[]) => words.some((word) => article.includes(word));
+  const mentions = (...words: string[]) =>
+    words.some((word) => article.includes(word));
 
   let topic: string;
   if (mentions("technology", "computer", "software")) {

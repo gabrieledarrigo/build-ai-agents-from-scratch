@@ -2,19 +2,17 @@
 
 Prima di passare agli agenti AI con i tool, dobbiamo capire il mattone fondamentale di LangGraph: il **grafo**.
 
-Un grafo rappresenta un workflow come una serie di passi collegati (i **nodi**) e di transizioni tra un passo e l'altro (gli **archi**, in inglese _edge_). Pensalo come un diagramma di flusso che il tuo codice può eseguire.
+Un grafo rappresenta un workflow come una serie di passi collegati (i **nodi**) e di transizioni tra un passo e l'altro (gli **archi**, in inglese _edge_). Si può pensare a un grafo come a un diagramma di flusso che il codice può eseguire.
 
 **In questo capitolo non ci sono LLM né AI**: solo la meccanica dei workflow.
 
-## Cosa imparerai
+## Obiettivi
 
-Alla fine del capitolo saprai:
-
-- creare uno `StateGraph` e definire la struttura dello stato con `Annotation`
-- scrivere funzioni nodo che leggono lo stato e lo aggiornano
-- collegare i nodi con gli archi per creare un workflow lineare
-- eseguire un grafo e capire come lo stato lo attraversa
-- seguire l'evoluzione dello stato da un nodo all'altro
+- Creare uno `StateGraph` e definire la struttura dello stato con `Annotation`
+- Scrivere funzioni nodo che leggono lo stato e lo aggiornano
+- Collegare i nodi con gli archi per creare un workflow lineare
+- Eseguire un grafo e capire come lo stato lo attraversa
+- Seguire l'evoluzione dello stato da un nodo all'altro
 
 ## Eseguire gli esempi
 
@@ -28,12 +26,12 @@ npx tsx chapters/02-grafi-di-workflow-semplici/esempi/03-draw-graph.ts
 
 Gli esempi di questo capitolo non chiamano nessun modello, quindi non serve una API key.
 
-| File | Contenuto |
-|---|---|
-| [article-graph.ts](./esempi/article-graph.ts) | Lo stato, i tre nodi e il grafo. Gli altri file lo importano |
-| [01-run-workflow.ts](./esempi/01-run-workflow.ts) | Esegue il workflow su tre articoli diversi |
-| [02-state-evolution.ts](./esempi/02-state-evolution.ts) | Chiama i nodi a mano per mostrare come cambia lo stato |
-| [03-draw-graph.ts](./esempi/03-draw-graph.ts) | Stampa il grafo come diagramma Mermaid |
+| File                                                    | Contenuto                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------ |
+| [article-graph.ts](./esempi/article-graph.ts)           | Lo stato, i tre nodi e il grafo. Gli altri file lo importano |
+| [01-run-workflow.ts](./esempi/01-run-workflow.ts)       | Esegue il workflow su tre articoli diversi                   |
+| [02-state-evolution.ts](./esempi/02-state-evolution.ts) | Chiama i nodi a mano per mostrare come cambia lo stato       |
+| [03-draw-graph.ts](./esempi/03-draw-graph.ts)           | Stampa il grafo come diagramma Mermaid                       |
 
 ## Concetti chiave
 
@@ -41,19 +39,19 @@ Gli esempi di questo capitolo non chiamano nessun modello, quindi non serve una 
 
 Uno `StateGraph` è un grafo in cui ogni nodo può leggere e modificare uno **stato condiviso**. Lo stato attraversa il grafo durante l'esecuzione.
 
-Immagina una catena di montaggio:
+Immaginiamo una catena di montaggio:
 
-- lo **stato** è il prodotto in costruzione
-- i **nodi** sono le postazioni di lavoro che modificano il prodotto
-- gli **archi** sono i nastri trasportatori che spostano il prodotto da una postazione all'altra
+- Lo **stato** è il prodotto in costruzione
+- I **nodi** sono le postazioni di lavoro che modificano il prodotto
+- Gli **archi** sono i nastri trasportatori che spostano il prodotto da una postazione all'altra
 
 ### 2. Stato
 
 Lo stato si definisce con `Annotation.Root`, che stabilisce:
 
-- quali campi ha lo stato
-- il tipo di ogni campo
-- facoltativamente, come combinare i nuovi valori di un campo con quelli vecchi (con un _reducer_, che vedremo nei prossimi capitoli)
+- Quali campi ha lo stato
+- Il tipo di ogni campo
+- Facoltativamente, come combinare i nuovi valori di un campo con quelli vecchi (con un _reducer_, che vedremo nei prossimi capitoli)
 
 Dalla definizione TypeScript ricava due tipi: `typeof ArticleState.State`, lo stato completo che ogni nodo riceve, e `typeof ArticleState.Update`, l'aggiornamento parziale che un nodo restituisce.
 
@@ -61,16 +59,16 @@ Dalla definizione TypeScript ricava due tipi: `typeof ArticleState.State`, lo st
 
 I nodi sono funzioni che:
 
-- ricevono lo stato corrente
-- svolgono un lavoro
-- restituiscono un aggiornamento dello stato
+- Ricevono lo stato corrente
+- Svolgono un lavoro
+- Restituiscono un aggiornamento dello stato
 
 ### 4. Archi
 
 Gli archi definiscono il flusso tra i nodi:
 
-- un **arco normale** va sempre dal nodo A al nodo B
-- un **arco condizionale** sceglie il nodo successivo in base allo stato (lo vedremo nel [capitolo 3](../03-archi-condizionali/))
+- Un **arco normale** va sempre dal nodo A al nodo B
+- Un **arco condizionale** sceglie il nodo successivo in base allo stato (lo vedremo nel [capitolo 3](../03-archi-condizionali/))
 
 ### 5. START e END
 
@@ -98,9 +96,9 @@ Lo stato contiene il testo dell'articolo e le informazioni che i nodi ne ricavan
 ```ts
 export const ArticleState = Annotation.Root({
   articleText: Annotation<string>, // input
-  wordCount: Annotation<number>,   // calcolato da extract_info
-  topic: Annotation<string>,       // calcolato da analyze_content
-  summary: Annotation<string>,     // output, calcolato da generate_summary
+  wordCount: Annotation<number>, // calcolato da extract_info
+  topic: Annotation<string>, // calcolato da analyze_content
+  summary: Annotation<string>, // output, calcolato da generate_summary
 });
 ```
 
@@ -127,10 +125,10 @@ In un'applicazione reale, gli ultimi due nodi chiamerebbero un LLM. Lo faremo ne
 
 Costruire un grafo richiede quattro operazioni:
 
-1. **creare uno `StateGraph`**, passandogli la definizione dello stato
-2. **aggiungere i nodi**, registrando ogni funzione con un nome
-3. **aggiungere gli archi**, che stabiliscono l'ordine di esecuzione
-4. **compilare**, per ottenere un grafo eseguibile
+1. **Creare uno `StateGraph`**, passandogli la definizione dello stato
+2. **Aggiungere i nodi**, registrando ogni funzione con un nome
+3. **Aggiungere gli archi**, che stabiliscono l'ordine di esecuzione
+4. **Compilare**, per ottenere un grafo eseguibile
 
 ```ts
 export const graph = new StateGraph(ArticleState)
@@ -148,7 +146,7 @@ I metodi si concatenano: ogni `addNode` e `addEdge` restituisce il builder stess
 
 ### Visualizzare il grafo
 
-[03-draw-graph.ts](./esempi/03-draw-graph.ts) stampa il grafo come diagramma [Mermaid](https://mermaid.js.org/). Incolla l'output su [mermaid.live](https://mermaid.live) per vederlo, oppure in un blocco ` ```mermaid ` di un file Markdown su GitHub.
+[03-draw-graph.ts](./esempi/03-draw-graph.ts) stampa il grafo come diagramma [Mermaid](https://mermaid.js.org/). Per vederlo, incollare l'output su [mermaid.live](https://mermaid.live), oppure in un blocco ` ```mermaid ` di un file Markdown su GitHub.
 
 ### Passo 4: eseguire il workflow
 
@@ -160,11 +158,11 @@ const finalState = await graph.invoke({ articleText });
 
 Ecco cosa succede durante `invoke()`:
 
-1. il grafo parte da `START`, con lo stato iniziale che contiene solo `articleText`
-2. passa al nodo `extract_info`, che riceve lo stato e restituisce `wordCount`; il grafo unisce l'aggiornamento allo stato
-3. passa ad `analyze_content`, che riceve lo stato aggiornato e restituisce `topic`; il grafo lo unisce allo stato
-4. passa a `generate_summary`, che restituisce `summary`; il grafo lo unisce allo stato
-5. raggiunge `END` e restituisce lo stato finale
+1. Il grafo parte da `START`, con lo stato iniziale che contiene solo `articleText`
+2. Passa al nodo `extract_info`, che riceve lo stato e restituisce `wordCount`; il grafo unisce l'aggiornamento allo stato
+3. Passa ad `analyze_content`, che riceve lo stato aggiornato e restituisce `topic`; il grafo lo unisce allo stato
+4. Passa a `generate_summary`, che restituisce `summary`; il grafo lo unisce allo stato
+5. Raggiunge `END` e restituisce lo stato finale
 
 `invoke()` restituisce una `Promise`, quindi va usato con `await`: in LangGraph.js l'esecuzione di un grafo è sempre asincrona, anche quando i nodi non lo sono.
 
@@ -190,15 +188,15 @@ After generateSummary:  { articleText, wordCount, topic, summary }
 
 ## Riepilogo
 
-| Concetto | In breve | Nel codice |
-|---|---|---|
-| StateGraph | Il contenitore del workflow; gestisce il passaggio dello stato tra i nodi | `new StateGraph(ArticleState)` |
-| Stato | La struttura dei dati che attraversa il grafo; ogni nodo la riceve | `Annotation.Root({ ... })` |
-| Nodi | Funzioni che ricevono lo stato e restituiscono un aggiornamento parziale | `.addNode(name, fn)` |
-| Archi | L'ordine di esecuzione; un arco normale va sempre da A a B | `.addEdge(from, to)` |
-| START e END | I punti di ingresso e di uscita | `START`, `END` |
-| Esecuzione | Si compila il builder, poi si invoca il grafo | `.compile()`, `await graph.invoke(...)` |
-| Merge | Il grafo unisce ogni aggiornamento allo stato esistente | `{ ...state, ...update }` |
+| Concetto    | In breve                                                                  | Nel codice                              |
+| ----------- | ------------------------------------------------------------------------- | --------------------------------------- |
+| StateGraph  | Il contenitore del workflow; gestisce il passaggio dello stato tra i nodi | `new StateGraph(ArticleState)`          |
+| Stato       | La struttura dei dati che attraversa il grafo; ogni nodo la riceve        | `Annotation.Root({ ... })`              |
+| Nodi        | Funzioni che ricevono lo stato e restituiscono un aggiornamento parziale  | `.addNode(name, fn)`                    |
+| Archi       | L'ordine di esecuzione; un arco normale va sempre da A a B                | `.addEdge(from, to)`                    |
+| START e END | I punti di ingresso e di uscita                                           | `START`, `END`                          |
+| Esecuzione  | Si compila il builder, poi si invoca il grafo                             | `.compile()`, `await graph.invoke(...)` |
+| Merge       | Il grafo unisce ogni aggiornamento allo stato esistente                   | `{ ...state, ...update }`               |
 
 ## Prossimi passi
 
@@ -212,4 +210,4 @@ Tutto però si regge su questi tre fondamenti: **stato, nodi e archi**.
 
 ---
 
-**Capitolo successivo**: [Capitolo 3 - Archi condizionali](../03-archi-condizionali/): impara ad aggiungere logica decisionale ai tuoi workflow.
+**Capitolo successivo**: [Capitolo 3 - Archi condizionali](../03-archi-condizionali/): come aggiungere logica decisionale ai workflow.
