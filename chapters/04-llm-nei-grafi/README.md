@@ -2,38 +2,36 @@
 
 Finora abbiamo visto:
 
-- **capitolo 2**: come costruire workflow di base con nodi e archi
-- **capitolo 3**: come aggiungere diramazioni con gli archi condizionali
+- **Capitolo 2**: come costruire workflow di base con nodi e archi
+- **Capitolo 3**: come aggiungere diramazioni con gli archi condizionali
 
 Però non abbiamo ancora usato l'AI. In questo capitolo impariamo a chiamare un **LLM** (Large Language Model) dai nodi di un grafo.
 
 La meccanica dei grafi non cambia: stato, nodi e archi funzionano come prima. Cambia quello che succede dentro i nodi.
 
-## Cosa imparerai
+## Obiettivi
 
-Alla fine del capitolo saprai:
-
-- creare e configurare un modello con `ChatAnthropic`
-- scrivere un prompt con un messaggio di sistema e un messaggio dell'utente
-- chiamare un LLM dentro un nodo e salvare la risposta nello stato
-- concatenare più chiamate all'LLM, passando i risultati attraverso lo stato
-- usare la risposta di un LLM per decidere la strada da prendere con un arco condizionale
-- controllare le risposte dell'LLM e gestire quelle inattese
+- Creare e configurare un modello con `ChatAnthropic`
+- Scrivere un prompt con un messaggio di sistema e un messaggio dell'utente
+- Chiamare un LLM dentro un nodo e salvare la risposta nello stato
+- Concatenare più chiamate all'LLM, passando i risultati attraverso lo stato
+- Usare la risposta di un LLM per decidere la strada da prendere con un arco condizionale
+- Controllare le risposte dell'LLM e gestire quelle inattese
 
 ## Eseguire gli esempi
 
 Gli esempi di questo capitolo chiamano Claude, quindi serve una API key di Anthropic.
 
-1. Dalla cartella principale del repository, esegui `npm install`.
-2. Copia `.env.example` in `.env`:
+1. Dalla cartella principale del repository, eseguire `npm install`.
+2. Copiare `.env.example` in `.env`:
 
    ```bash
    cp .env.example .env
    ```
 
-3. Apri `.env` e inserisci la tua API key in `ANTHROPIC_API_KEY`. Con `ANTHROPIC_MODEL` puoi scegliere un altro modello. Non fare mai il commit del file `.env`.
+3. Aprire `.env` e inserire la propria API key in `ANTHROPIC_API_KEY`. Con `ANTHROPIC_MODEL` si può scegliere un altro modello. Non fare mai il commit del file `.env`.
 
-Poi esegui gli esempi, sempre dalla cartella principale:
+Poi eseguire gli esempi, sempre dalla cartella principale:
 
 ```bash
 npx tsx --env-file=.env chapters/04-llm-nei-grafi/esempi/01-blog-generator.ts
@@ -42,9 +40,9 @@ npx tsx --env-file=.env chapters/04-llm-nei-grafi/esempi/02-support-ticket-route
 
 L'opzione `--env-file=.env` carica le variabili del file `.env` in `process.env` prima di eseguire lo script. Se la API key manca, l'esempio si ferma subito con l'errore `Anthropic API key not found`.
 
-| File | Contenuto |
-|---|---|
-| [01-blog-generator.ts](./esempi/01-blog-generator.ts) | Genera un post per un blog con tre chiamate all'LLM in sequenza: titolo, testo, revisione |
+| File                                                                | Contenuto                                                                                   |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [01-blog-generator.ts](./esempi/01-blog-generator.ts)               | Genera un post per un blog con tre chiamate all'LLM in sequenza: titolo, testo, revisione   |
 | [02-support-ticket-router.ts](./esempi/02-support-ticket-router.ts) | L'LLM classifica un ticket di assistenza e un arco condizionale lo smista al reparto giusto |
 
 Le risposte cambiano a ogni esecuzione: un LLM non risponde sempre allo stesso modo.
@@ -56,14 +54,16 @@ Il modello si crea una volta sola, all'inizio del file, e si usa in tutti i nodi
 ```ts
 import { ChatAnthropic } from "@langchain/anthropic";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 ```
 
 - Il nome del modello arriva dalla variabile `ANTHROPIC_MODEL`. Se non c'è, si usa `claude-sonnet-5-5`.
 - La API key non compare nel codice: `ChatAnthropic` la legge da sola dalla variabile `ANTHROPIC_API_KEY`.
 - Il controllo della API key avviene già nel costruttore. Per questo, senza API key, l'errore arriva prima ancora di costruire il grafo.
 
-Crea l'istanza una volta e riusala. Non crearne una nuova dentro ogni nodo: è codice ripetuto, e ogni nodo potrebbe finire con una configurazione diversa.
+Conviene creare l'istanza una volta e riusarla, invece di crearne una nuova dentro ogni nodo: sarebbe codice ripetuto, e ogni nodo potrebbe finire con una configurazione diversa.
 
 ## I messaggi
 
@@ -74,7 +74,9 @@ Un modello di chat riceve una lista di messaggi. In questo capitolo ne usiamo du
 
 ```ts
 const messages = [
-  new SystemMessage("You are a creative content writer. Generate catchy, engaging blog titles."),
+  new SystemMessage(
+    "You are a creative content writer. Generate catchy, engaging blog titles.",
+  ),
   new HumanMessage(`Generate a catchy blog title about: ${state.topic}`),
 ];
 ```
@@ -85,11 +87,11 @@ Tenere separate le istruzioni e la richiesta rende il prompt più chiaro, sia pe
 
 Ogni nodo che chiama un LLM segue lo stesso schema:
 
-1. legge dallo stato i dati che gli servono
-2. costruisce i messaggi del prompt
-3. chiama `llm.invoke(messages)`
-4. estrae il testo della risposta
-5. restituisce l'aggiornamento dello stato
+1. Legge dallo stato i dati che gli servono
+2. Costruisce i messaggi del prompt
+3. Chiama `llm.invoke(messages)`
+4. Estrae il testo della risposta
+5. Restituisce l'aggiornamento dello stato
 
 ```ts
 async function generateTitle(state: State): Promise<Update> {
@@ -127,10 +129,10 @@ Lo stato tiene traccia sia dell'input sia di quello che produce ogni chiamata al
 
 ```ts
 const BlogState = Annotation.Root({
-  topic: Annotation<string>,   // input
-  title: Annotation<string>,   // prodotto da generate_title
+  topic: Annotation<string>, // input
+  title: Annotation<string>, // prodotto da generate_title
   content: Annotation<string>, // prodotto da generate_content
-  review: Annotation<string>,  // prodotto da review_content
+  review: Annotation<string>, // prodotto da review_content
 });
 ```
 
@@ -156,8 +158,8 @@ Il grafo è lineare, come quello del [capitolo 2](../02-grafi-di-workflow-sempli
 
 Ora uniamo gli LLM agli archi condizionali. Il secondo esempio smista i ticket di assistenza:
 
-1. l'LLM legge il ticket e lo classifica in una categoria
-2. una funzione di routing legge la categoria e sceglie il nodo che risponde
+1. L'LLM legge il ticket e lo classifica in una categoria
+2. Una funzione di routing legge la categoria e sceglie il nodo che risponde
 
 ```mermaid
 graph LR
@@ -195,7 +197,7 @@ new SystemMessage(
 
 ### Controllare la risposta
 
-Anche se il prompt è preciso, un LLM non risponde sempre nel formato richiesto. Al posto di `technical` potresti ricevere `Technical.`, `**billing**` oppure `Category: general`. Un confronto esatto con le stringhe valide fallirebbe in tutti questi casi.
+Anche se il prompt è preciso, un LLM non risponde sempre nel formato richiesto. Al posto di `technical` possono arrivare `Technical.`, `**billing**` oppure `Category: general`. Un confronto esatto con le stringhe valide fallirebbe in tutti questi casi.
 
 Per questo la risposta passa da `parseCategory`, che la divide in parole minuscole e cerca tra queste i nomi delle categorie:
 
@@ -217,7 +219,9 @@ Nel nodo, `undefined` diventa la categoria di riserva, `general`, e il log mostr
 ```ts
 let category = parseCategory(answer);
 if (category === undefined) {
-  console.log(`[analyze_ticket] Unexpected answer: "${answer}", defaulting to general`);
+  console.log(
+    `[analyze_ticket] Unexpected answer: "${answer}", defaulting to general`,
+  );
   category = "general";
 }
 ```
@@ -231,7 +235,9 @@ Leggere il testo libero di un LLM funziona, ma resta fragile. Nel [capitolo 10](
 La funzione di routing non sa niente dell'LLM: legge la categoria dallo stato, come nel [capitolo 3](../03-archi-condizionali/).
 
 ```ts
-function routeTicket(state: State): "handle_technical" | "handle_billing" | "handle_general" {
+function routeTicket(
+  state: State,
+): "handle_technical" | "handle_billing" | "handle_general" {
   switch (state.category) {
     case "technical":
       return "handle_technical";
@@ -249,48 +255,48 @@ Lo schema è: **l'LLM decide, la funzione di routing legge la decisione, il graf
 
 ### I nodi che rispondono
 
-`handle_technical`, `handle_billing` e `handle_general` chiamano a loro volta l'LLM, ognuno con un messaggio di sistema diverso: uno specialista tecnico, uno della fatturazione, un operatore generico. Ogni risposta inizia con un'etichetta, per esempio `[BILLING SUPPORT]`, così nell'output vedi subito quale nodo ha risposto.
+`handle_technical`, `handle_billing` e `handle_general` chiamano a loro volta l'LLM, ognuno con un messaggio di sistema diverso: uno specialista tecnico, uno della fatturazione, un operatore generico. Ogni risposta inizia con un'etichetta, per esempio `[BILLING SUPPORT]`, così nell'output si vede subito quale nodo ha risposto.
 
 L'esempio prova tre ticket: un'applicazione che si blocca durante l'upload, un addebito doppio e una domanda su come cambiare l'indirizzo email.
 
 ## Buone pratiche
 
-1. **Riusa l'istanza del modello**: creala una volta, all'inizio del file.
-2. **Separa istruzioni e richiesta**: le istruzioni nel `SystemMessage`, la richiesta nell'`HumanMessage`.
-3. **Chiedi un formato preciso**: se il nodo successivo si aspetta un titolo o una categoria, dillo nel prompt.
-4. **Non fidarti della risposta**: normalizzala, controllala e prevedi un valore di riserva.
-5. **Scrivi dei log**: un `console.log` prima e dopo ogni chiamata ti dice quale nodo sta lavorando e cosa ha ricevuto.
-6. **Progetta lo stato**: prevedi un campo per l'input e uno per ogni risultato prodotto dall'LLM.
+1. **Riusare l'istanza del modello**: crearla una volta, all'inizio del file.
+2. **Separare istruzioni e richiesta**: le istruzioni nel `SystemMessage`, la richiesta nell'`HumanMessage`.
+3. **Chiedere un formato preciso**: se il nodo successivo si aspetta un titolo o una categoria, dirlo nel prompt.
+4. **Non fidarsi della risposta**: normalizzarla, controllarla e prevedere un valore di riserva.
+5. **Scrivere dei log**: un `console.log` prima e dopo ogni chiamata dice quale nodo sta lavorando e cosa ha ricevuto.
+6. **Progettare lo stato**: prevedere un campo per l'input e uno per ogni risultato prodotto dall'LLM.
 
 ## Riepilogo
 
-| Concetto | In breve | Nel codice |
-|---|---|---|
-| Modello | Si crea una volta e si usa in tutti i nodi | `new ChatAnthropic({ model })` |
-| Messaggi | Istruzioni per il modello e richiesta dell'utente | `new SystemMessage(...)`, `new HumanMessage(...)` |
-| Chiamata | Asincrona: il nodo è `async` e usa `await` | `await llm.invoke(messages)` |
-| Testo della risposta | Unisce i blocchi di testo, qualunque sia la forma di `content` | `response.text` |
-| Chiamate in sequenza | Ogni nodo salva la risposta nello stato, il successivo la legge | `return { title }` |
+| Concetto                 | In breve                                                          | Nel codice                                                   |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| Modello                  | Si crea una volta e si usa in tutti i nodi                        | `new ChatAnthropic({ model })`                               |
+| Messaggi                 | Istruzioni per il modello e richiesta dell'utente                 | `new SystemMessage(...)`, `new HumanMessage(...)`            |
+| Chiamata                 | Asincrona: il nodo è `async` e usa `await`                        | `await llm.invoke(messages)`                                 |
+| Testo della risposta     | Unisce i blocchi di testo, qualunque sia la forma di `content`    | `response.text`                                              |
+| Chiamate in sequenza     | Ogni nodo salva la risposta nello stato, il successivo la legge   | `return { title }`                                           |
 | Routing guidato dall'LLM | L'LLM classifica, la funzione di routing legge la classificazione | `.addConditionalEdges("analyze_ticket", routeTicket, [...])` |
-| Controllo della risposta | Normalizza il testo e usa un valore di riserva se non è valido | `parseCategory(answer)`, poi `"general"` |
+| Controllo della risposta | Normalizza il testo e usa un valore di riserva se non è valido    | `parseCategory(answer)`, poi `"general"`                     |
 
 ## Prossimi passi
 
 Finora abbiamo visto:
 
-- **capitolo 1**: i concetti della GenAI
-- **capitolo 2**: i workflow di base, con gli archi normali
-- **capitolo 3**: le diramazioni, con gli archi condizionali
-- **capitolo 4**: le chiamate a un LLM dai nodi di un grafo
+- **Capitolo 1**: i concetti della GenAI
+- **Capitolo 2**: i workflow di base, con gli archi normali
+- **Capitolo 3**: le diramazioni, con gli archi condizionali
+- **Capitolo 4**: le chiamate a un LLM dai nodi di un grafo
 
 Nei prossimi capitoli impareremo a:
 
-- **capitolo 5**: creare dei tool, che estendono quello che un LLM può fare
-- **capitolo 6**: far usare i tool all'LLM in automatico, dentro un grafo
+- **Capitolo 5**: creare dei tool, che estendono quello che un LLM può fare
+- **Capitolo 6**: far usare i tool all'LLM in automatico, dentro un grafo
 
 Passo dopo passo, stiamo costruendo agenti AI capaci di ragionare, decidere e agire.
 
 ---
 
 **Capitolo precedente**: [Capitolo 3 - Archi condizionali](../03-archi-condizionali/)
-**Capitolo successivo**: [Capitolo 5 - Tool calling di base](../05-tool-calling-di-base/): impara a creare tool che estendono le capacità di un LLM.
+**Capitolo successivo**: [Capitolo 5 - Tool calling di base](../05-tool-calling-di-base/): come creare tool che estendono le capacità di un LLM.

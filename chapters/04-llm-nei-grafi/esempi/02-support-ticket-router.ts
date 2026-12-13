@@ -16,7 +16,9 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 
-const llm = new ChatAnthropic({ model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5" });
+const llm = new ChatAnthropic({
+  model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5",
+});
 
 // ---------------------------------------------------------------------------
 // Step 1: Define the categories and the state
@@ -89,7 +91,9 @@ async function analyzeTicket(state: State): Promise<Update> {
   // Defensive programming: never trust the LLM's output blindly.
   let category = parseCategory(answer);
   if (category === undefined) {
-    console.log(`[analyze_ticket] Unexpected answer: "${answer}", defaulting to general`);
+    console.log(
+      `[analyze_ticket] Unexpected answer: "${answer}", defaulting to general`,
+    );
     category = "general";
   }
 
@@ -106,7 +110,9 @@ async function handleTechnical(state: State): Promise<Update> {
     new SystemMessage(
       "You are a technical support specialist. Provide helpful, detailed technical solutions.",
     ),
-    new HumanMessage(`Provide technical support for this issue: ${state.ticketText}`),
+    new HumanMessage(
+      `Provide technical support for this issue: ${state.ticketText}`,
+    ),
   ]);
 
   return { response: `[TECHNICAL SUPPORT]\n${response.text}` };
@@ -151,7 +157,9 @@ async function handleGeneral(state: State): Promise<Update> {
  * Thanks to parseCategory, category is always one of the three valid values,
  * so the switch covers every case.
  */
-function routeTicket(state: State): "handle_technical" | "handle_billing" | "handle_general" {
+function routeTicket(
+  state: State,
+): "handle_technical" | "handle_billing" | "handle_general" {
   console.log(`[route_ticket] Routing to the ${state.category} handler`);
 
   switch (state.category) {
@@ -192,7 +200,8 @@ const graph = new StateGraph(TicketState)
 const tests = [
   {
     title: "Test 1: Technical support ticket",
-    ticketText: "My application keeps crashing when I try to upload files larger than 10MB.",
+    ticketText:
+      "My application keeps crashing when I try to upload files larger than 10MB.",
   },
   {
     title: "Test 2: Billing support ticket",
